@@ -202,38 +202,24 @@ html[data-ui-style="solid"] .il-input {
   background-color: rgba(255, 255, 255, 0.88);
 }
 
-/* Bottom Nav Variants */
-html[data-ui-style="glass"] .il-bottom-nav,
-html:not([data-ui-style="solid"]) .il-bottom-nav {
-  background: rgba(255, 255, 255, 0.45);
+/* Bottom Nav Liquid Glass Lens */
+html[data-ui-style="glass"] .il-glass-lens,
+html:not([data-ui-style="solid"]) .il-glass-lens {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.25) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+html[data-ui-style="glass"] .il-dark-dock,
+html:not([data-ui-style="solid"]) .il-dark-dock {
+  background-color: rgba(10, 12, 15, 0.9);
   -webkit-backdrop-filter: blur(40px) saturate(150%);
   backdrop-filter: blur(40px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 12px 38px rgba(20, 26, 33, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
-}
-
-html[data-ui-style="solid"] .il-bottom-nav {
-  background-color: #FFFFFF;
-  border-top: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.05);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* Active Bottom Nav Glowing Pill */
-html[data-ui-style="glass"] .il-active-tab-pill,
-html:not([data-ui-style="solid"]) .il-active-tab-pill {
-  background: rgba(255, 255, 255, 0.74);
-  box-shadow:
-    0 4px 14px rgba(47, 157, 142, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-html[data-ui-style="solid"] .il-active-tab-pill {
-  background-color: rgba(47, 157, 142, 0.12);
 }
 
 /* Guarantee zero backdrop-blur anywhere when Solid UI is active */
