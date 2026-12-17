@@ -38,9 +38,9 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
 
   return (
     <div className="space-y-3">
-      {/* Crisp White Animation Box in BOTH Glass UI and Solid UI */}
+      {/* Crisp Solid White Animation Box inside Dark Liquid Glass */}
       <div
-        className={`relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm ${
+        className={`relative overflow-hidden rounded-3xl border border-white/25 bg-white shadow-lg ${
           compact ? 'h-52' : 'h-64'
         }`}
       >
@@ -79,7 +79,7 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
             )}
           </>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center text-[#52606D]">
+          <div className="flex h-full w-full flex-col items-center justify-center text-[#475569]">
             <Dumbbell className="h-10 w-10 text-[#2F9D8E]" />
             <p className="mt-2 text-xs font-bold">No preview image available</p>
           </div>
@@ -87,10 +87,10 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
 
         {/* Phase Indicator Pill */}
         {hasTwoFrames && (
-          <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#1F2933]/80 px-3 py-1 text-[11px] font-extrabold text-white">
+          <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#0A0C0F]/85 px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-md">
             <span
               className={`h-2 w-2 rounded-full ${
-                activeFrame === 0 ? 'bg-[#2F9D8E]' : 'bg-[#F39C6B]'
+                activeFrame === 0 ? 'bg-teal-400' : 'bg-[#F39C6B]'
               }`}
             />
             <span>{activeFrame === 0 ? 'Start Position' : 'Peak Contraction'}</span>
@@ -105,7 +105,7 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
             <button
               type="button"
               onClick={() => setIsPlaying((prev) => !prev)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#2F9D8E] px-4 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#258578] active:scale-95"
+              className="il-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-4 text-xs active:scale-95"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -114,17 +114,17 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
             <button
               type="button"
               onClick={() => setSpeed((prev) => (prev === '1x' ? '0.5x' : '1x'))}
-              className="il-card-subtle inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs font-extrabold text-[#1F2933] transition active:scale-95"
+              className="il-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-[#F8FAFC] transition active:scale-95"
             >
-              <Gauge className="h-3.5 w-3.5 text-[#2F9D8E]" />
+              <Gauge className="h-3.5 w-3.5 text-teal-300" />
               <span>{speed === '1x' ? '1x Normal' : '0.5x Slow-Mo'}</span>
             </button>
           </>
         )}
 
         {/* Required Equipment Badge */}
-        <span className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-extrabold text-[#1F2933]">
-          <Dumbbell className="h-3.5 w-3.5 text-[#2F9D8E]" />
+        <span className="il-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-[#F8FAFC]">
+          <Dumbbell className="h-3.5 w-3.5 text-teal-300" />
           <span>{formatLabel(exercise.equipment)}</span>
         </span>
       </div>
@@ -134,7 +134,7 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
         {exercise.primaryMuscles.map((muscle) => (
           <span
             key={`primary-${muscle}`}
-            className="rounded-full border border-[#EF4444]/25 bg-[#EF4444]/12 px-3 py-1 text-[11px] font-extrabold text-[#DC2626]"
+            className="rounded-full border border-rose-400/30 bg-rose-500/20 px-3 py-1 text-[11px] font-bold text-rose-200"
           >
             Primary: {formatLabel(muscle)}
           </span>
@@ -142,7 +142,7 @@ export function ExerciseAnimator({ exercise, compact = false }: ExerciseAnimator
         {exercise.secondaryMuscles.map((muscle) => (
           <span
             key={`secondary-${muscle}`}
-            className="rounded-full border border-[#2F9D8E]/20 bg-[#2F9D8E]/12 px-3 py-1 text-[11px] font-bold text-[#2F9D8E]"
+            className="rounded-full border border-teal-300/25 bg-teal-400/15 px-3 py-1 text-[11px] font-semibold text-teal-200"
           >
             {formatLabel(muscle)}
           </span>

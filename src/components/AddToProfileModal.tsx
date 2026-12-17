@@ -100,7 +100,7 @@ export function AddToProfileModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-3 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-3 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-to-profile-title"
@@ -108,13 +108,13 @@ export function AddToProfileModal({
       <div className="il-modal-surface max-h-[90dvh] w-full max-w-md overflow-y-auto p-5">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#2F9D8E]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-teal-300">
               Save Exercise to Profile
             </p>
-            <h2 id="add-to-profile-title" className="text-lg font-extrabold text-[#1F2933]">
+            <h2 id="add-to-profile-title" className="text-lg font-extrabold text-[#F8FAFC]">
               {draft.exerciseName}
             </h2>
-            <p className="text-xs font-medium text-[#52606D]">
+            <p className="text-xs font-medium text-[#94A3B8]">
               {draft.equipment} · {draft.category}
             </p>
           </div>
@@ -122,7 +122,7 @@ export function AddToProfileModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/5 text-[#52606D]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[#94A3B8] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -130,7 +130,7 @@ export function AddToProfileModal({
 
         {!isAuthenticated ? (
           <div className="space-y-4">
-            <p className="rounded-2xl bg-[#2F9D8E]/10 p-3.5 text-sm font-semibold text-[#1F2933]">
+            <p className="il-card-subtle p-3.5 text-sm font-medium text-[#94A3B8]">
               Sign in with your Supabase account to save exercises to your custom workout profiles
               and sync across devices.
             </p>
@@ -140,7 +140,7 @@ export function AddToProfileModal({
                 onClose();
                 onRequireAuth();
               }}
-              className="flex min-h-[50px] w-full items-center justify-center rounded-2xl bg-[#2F9D8E] text-sm font-extrabold text-white"
+              className="il-btn-primary flex min-h-[50px] w-full items-center justify-center text-sm"
             >
               Sign In / Create Account
             </button>
@@ -148,13 +148,13 @@ export function AddToProfileModal({
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             {errorMsg && (
-              <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+              <div className="rounded-xl border border-red-400/35 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200">
                 {errorMsg}
               </div>
             )}
 
             <div>
-              <p className="mb-2 text-xs font-bold text-[#1F2933]">Choose Workout Profile</p>
+              <p className="mb-2 text-xs font-bold text-[#94A3B8]">Choose Workout Profile</p>
               <div className="space-y-2">
                 {profiles.map((profile) => {
                   const active = effectiveChoice === profile.id;
@@ -165,17 +165,17 @@ export function AddToProfileModal({
                       onClick={() => setSelectedProfileId(profile.id)}
                       className={`flex min-h-[48px] w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition ${
                         active
-                          ? 'border-[#2F9D8E] bg-[#2F9D8E]/12'
-                          : 'border-slate-200/80 bg-white/60 hover:bg-white'
+                          ? 'border-teal-300/45 bg-teal-400/15'
+                          : 'border-white/10 bg-white/[0.04] hover:bg-white/[0.08]'
                       }`}
                     >
                       <div>
-                        <p className="text-sm font-extrabold text-[#1F2933]">{profile.name}</p>
-                        <p className="text-[11px] font-semibold text-[#52606D]">
+                        <p className="text-sm font-extrabold text-[#F8FAFC]">{profile.name}</p>
+                        <p className="text-[11px] font-semibold text-[#94A3B8]">
                           {profile.focusArea} · {profile.exercises.length} exercises
                         </p>
                       </div>
-                      {active && <Check className="h-5 w-5 text-[#2F9D8E]" strokeWidth={2.6} />}
+                      {active && <Check className="h-5 w-5 text-teal-300" strokeWidth={2.6} />}
                     </button>
                   );
                 })}
@@ -185,8 +185,8 @@ export function AddToProfileModal({
                   onClick={() => setSelectedProfileId('__new__')}
                   className={`flex min-h-[48px] w-full items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition ${
                     effectiveChoice === '__new__'
-                      ? 'border-[#2F9D8E] bg-[#2F9D8E]/12 text-[#2F9D8E]'
-                      : 'border-dashed border-slate-300 text-[#52606D]'
+                      ? 'border-teal-300/45 bg-teal-400/15 text-teal-200'
+                      : 'border-dashed border-white/20 text-[#94A3B8]'
                   }`}
                 >
                   <Plus className="h-4 w-4" />
@@ -196,9 +196,9 @@ export function AddToProfileModal({
             </div>
 
             {effectiveChoice === '__new__' && (
-              <div className="grid grid-cols-1 gap-3 rounded-2xl bg-black/5 p-3 sm:grid-cols-2">
+              <div className="il-card-subtle grid grid-cols-1 gap-3 p-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#1F2933]">
+                  <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
                     Profile Name
                   </label>
                   <input
@@ -207,15 +207,15 @@ export function AddToProfileModal({
                     value={newProfileName}
                     onChange={(e) => setNewProfileName(e.target.value)}
                     placeholder="e.g., Push Day"
-                    className="il-input min-h-[44px] w-full px-3 text-sm font-semibold text-[#1F2933]"
+                    className="il-input min-h-[44px] w-full px-3 text-sm font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#1F2933]">Focus Area</label>
+                  <label className="mb-1 block text-xs font-bold text-[#94A3B8]">Focus Area</label>
                   <select
                     value={newFocusArea}
                     onChange={(e) => setNewFocusArea(e.target.value)}
-                    className="il-input min-h-[44px] w-full px-3 text-sm font-semibold text-[#1F2933]"
+                    className="il-input min-h-[44px] w-full px-3 text-sm font-semibold"
                   >
                     <option value="Strength">Strength</option>
                     <option value="Chest">Chest</option>
@@ -234,30 +234,32 @@ export function AddToProfileModal({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1F2933]">Sets</label>
+                <label className="mb-1 block text-xs font-bold text-[#94A3B8]">Sets</label>
                 <input
                   type="number"
                   min={1}
                   max={20}
                   value={sets}
                   onChange={(e) => setSets(Math.max(1, Number(e.target.value) || 1))}
-                  className="il-input min-h-[46px] w-full px-3 text-sm font-extrabold text-[#1F2933] tabular-nums"
+                  className="il-input min-h-[46px] w-full px-3 text-sm font-extrabold tabular-nums"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1F2933]">Reps / Duration</label>
+                <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
+                  Reps / Duration
+                </label>
                 <input
                   type="text"
                   value={reps}
                   onChange={(e) => setReps(e.target.value)}
                   placeholder="10-12"
-                  className="il-input min-h-[46px] w-full px-3 text-sm font-extrabold text-[#1F2933]"
+                  className="il-input min-h-[46px] w-full px-3 text-sm font-extrabold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#1F2933]">
+              <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
                 Rest &amp; Form Notes
               </label>
               <input
@@ -265,14 +267,14 @@ export function AddToProfileModal({
                 value={restNotes}
                 onChange={(e) => setRestNotes(e.target.value)}
                 placeholder="60s rest · steady tempo"
-                className="il-input min-h-[46px] w-full px-3 text-sm font-medium text-[#1F2933]"
+                className="il-input min-h-[46px] w-full px-3 text-sm font-medium"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSaving}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#2F9D8E] px-5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#258578] disabled:opacity-60"
+              className="il-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-5 text-sm disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-5 w-5 animate-spin" />

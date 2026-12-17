@@ -81,7 +81,7 @@ export function CardioLogModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-3 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-3 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cardio-modal-title"
@@ -89,14 +89,14 @@ export function CardioLogModal({
       <div className="il-modal-surface w-full max-w-md p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F39C6B]/20 text-[#F39C6B]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F39C6B]/30 bg-[#F39C6B]/20 text-[#F39C6B]">
               <Flame className="h-5 w-5" strokeWidth={2.4} />
             </div>
             <div>
-              <h2 id="cardio-modal-title" className="text-lg font-extrabold text-[#1F2933]">
+              <h2 id="cardio-modal-title" className="text-lg font-extrabold text-[#F8FAFC]">
                 Log Cardio Session
               </h2>
-              <p className="text-xs font-medium text-[#52606D]">
+              <p className="text-xs font-medium text-[#94A3B8]">
                 Saves straight to your Supabase activity log
               </p>
             </div>
@@ -105,21 +105,21 @@ export function CardioLogModal({
             type="button"
             onClick={onClose}
             aria-label="Close cardio modal"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/5 text-[#52606D]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[#94A3B8] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+          <div className="mb-3 rounded-xl border border-red-400/35 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <p className="mb-2 text-xs font-bold text-[#1F2933]">Activity Type</p>
+            <p className="mb-2 text-xs font-bold text-[#94A3B8]">Activity Type</p>
             <div className="flex flex-wrap gap-2">
               {CARDIO_TYPES.map((item) => (
                 <button
@@ -128,8 +128,8 @@ export function CardioLogModal({
                   onClick={() => handleSelectActivity(item.label, item.calPerMin)}
                   className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
                     activity === item.label
-                      ? 'bg-[#F39C6B] text-white shadow-sm'
-                      : 'bg-black/5 text-[#1F2933] hover:bg-black/10'
+                      ? 'bg-[#F39C6B] text-[#0B0D10] shadow-sm'
+                      : 'il-pill text-[#94A3B8] hover:text-[#F8FAFC]'
                   }`}
                 >
                   {item.label}
@@ -142,7 +142,7 @@ export function CardioLogModal({
             <div>
               <label
                 htmlFor="cardio-duration"
-                className="mb-1.5 block text-xs font-bold text-[#1F2933]"
+                className="mb-1.5 block text-xs font-bold text-[#94A3B8]"
               >
                 Duration (min)
               </label>
@@ -153,14 +153,14 @@ export function CardioLogModal({
                 max={300}
                 value={duration}
                 onChange={(e) => handleDurationChange(Number(e.target.value) || 1)}
-                className="il-input min-h-[48px] w-full px-3.5 text-base font-extrabold text-[#1F2933] tabular-nums"
+                className="il-input min-h-[48px] w-full px-3.5 text-base font-extrabold tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="cardio-calories"
-                className="mb-1.5 block text-xs font-bold text-[#1F2933]"
+                className="mb-1.5 block text-xs font-bold text-[#94A3B8]"
               >
                 Calories (kcal)
               </label>
@@ -171,13 +171,13 @@ export function CardioLogModal({
                 max={4000}
                 value={calories}
                 onChange={(e) => setCalories(Math.max(0, Number(e.target.value) || 0))}
-                className="il-input min-h-[48px] w-full px-3.5 text-base font-extrabold text-[#F39C6B] tabular-nums"
+                className="il-input min-h-[48px] w-full px-3.5 text-base font-extrabold tabular-nums text-[#F39C6B]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="cardio-notes" className="mb-1.5 block text-xs font-bold text-[#1F2933]">
+            <label htmlFor="cardio-notes" className="mb-1.5 block text-xs font-bold text-[#94A3B8]">
               Notes (optional)
             </label>
             <input
@@ -186,14 +186,14 @@ export function CardioLogModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Zone 2 outdoor run, 4.2 km"
-              className="il-input min-h-[46px] w-full px-3.5 text-sm font-medium text-[#1F2933]"
+              className="il-input min-h-[46px] w-full px-3.5 text-sm font-medium"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSaving}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#F39C6B] px-5 text-sm font-extrabold text-white shadow-md transition hover:brightness-95 active:scale-98 disabled:opacity-60"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#F39C6B] px-5 text-sm font-extrabold text-[#0B0D10] shadow-md transition hover:brightness-105 active:scale-98 disabled:opacity-60"
           >
             {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Flame className="h-5 w-5" />}
             <span>

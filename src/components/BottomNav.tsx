@@ -102,10 +102,10 @@ export function BottomNav({ activeTab, profilesSubTab, onSelectTab }: BottomNavP
           </div>
         </nav>
       ) : (
-        /* Solid UI: Crisp Flat Pill Bar (Zero Blur, No Oversized Lens) */
+        /* Solid UI: Crisp Flat Solid-Dark Pill Bar (Zero Blur, No Oversized Lens) */
         <nav
           aria-label="Primary navigation"
-          className="pointer-events-auto relative rounded-full border border-slate-200/90 bg-white px-1.5 py-1.5 shadow-sm"
+          className="pointer-events-auto relative rounded-full border border-[#242A35] bg-[#141820] px-1.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
         >
           <div className="relative grid grid-cols-5 items-center">
             {NAV_ITEMS.map((item, idx) => {
@@ -121,8 +121,8 @@ export function BottomNav({ activeTab, profilesSubTab, onSelectTab }: BottomNavP
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold transition ${
                     isActive
-                      ? 'bg-[#2F9D8E] text-white'
-                      : 'text-[#475569] hover:text-[#141A21]'
+                      ? 'bg-[#242A35] text-white'
+                      : 'text-[#64748B] hover:text-[#F8FAFC]'
                   }`}
                 >
                   <Icon className="h-5 w-5" strokeWidth={isActive ? 2.5 : 2} />

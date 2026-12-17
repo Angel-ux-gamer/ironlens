@@ -109,18 +109,12 @@ export function HomeScreen({
     return result;
   }, [logs]);
 
-  const maxWeeklyMinutes = Math.max(
-    45,
-    ...weeklyDays.map((d) => d.minutes)
-  );
-
+  const maxWeeklyMinutes = Math.max(45, ...weeklyDays.map((d) => d.minutes));
   const selectedDay = weeklyDays[selectedDayIdx] ?? weeklyDays[6];
 
-  // SVG Ring geometry
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - todayStats.completionPct / 100);
-
   const firstName = userName?.trim().split(' ')[0] || null;
 
   return (
@@ -128,12 +122,12 @@ export function HomeScreen({
       {/* Top Header with Quick UI Switcher */}
       <header className="flex items-center justify-between pt-1">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#2F9D8E] text-white shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-teal-300/30 bg-teal-400/20 text-teal-200 shadow-sm">
             <Dumbbell className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div>
-            <span className="text-lg font-extrabold tracking-tight text-[#1F2933]">IronLens</span>
-            <p className="text-[11px] font-semibold text-[#52606D]">
+            <span className="text-lg font-extrabold tracking-tight text-[#F8FAFC]">IronLens</span>
+            <p className="text-[11px] font-semibold text-[#94A3B8]">
               {uiStyle === 'glass' ? 'Glass UI' : 'Solid UI'}
             </p>
           </div>
@@ -146,16 +140,16 @@ export function HomeScreen({
             onClick={toggleUiStyle}
             aria-label={uiStyle === 'glass' ? 'Switch to Solid UI' : 'Switch to Glass UI'}
             title={uiStyle === 'glass' ? 'Switch to Solid UI' : 'Switch to Glass UI'}
-            className="il-card flex h-11 items-center gap-1.5 px-3 text-xs font-extrabold text-[#1F2933] active:scale-95"
+            className="il-pill flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#F8FAFC] active:scale-95"
           >
             {uiStyle === 'glass' ? (
               <>
-                <Layers className="h-4 w-4 text-[#2F9D8E]" strokeWidth={2.3} />
+                <Layers className="h-4 w-4 text-teal-300" strokeWidth={2.2} />
                 <span>Glass</span>
               </>
             ) : (
               <>
-                <Square className="h-4 w-4 text-[#2F9D8E]" strokeWidth={2.3} />
+                <Square className="h-4 w-4 text-teal-300" strokeWidth={2.2} />
                 <span>Solid</span>
               </>
             )}
@@ -164,18 +158,18 @@ export function HomeScreen({
           <button
             type="button"
             onClick={() => onNavigate('profiles', 'routines')}
-            className="il-card flex h-11 items-center gap-1.5 px-3 text-xs font-extrabold text-[#1F2933] active:scale-95"
+            className="il-pill flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#F8FAFC] active:scale-95"
           >
             {isAuthenticated ? (
               <>
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2F9D8E] text-[11px] font-extrabold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-[#0B0D10]">
                   {(firstName?.[0] || 'U').toUpperCase()}
                 </span>
                 <span className="max-w-[76px] truncate">{firstName || 'Profile'}</span>
               </>
             ) : (
               <>
-                <LogIn className="h-4 w-4 text-[#2F9D8E]" />
+                <LogIn className="h-4 w-4 text-teal-300" />
                 <span>Sign In</span>
               </>
             )}
@@ -185,18 +179,18 @@ export function HomeScreen({
 
       {/* Greeting */}
       <section className="px-0.5">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#2F9D8E]">
+        <p className="text-xs font-bold uppercase tracking-wider text-teal-300">
           {getGreetingPrefix()}
         </p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#1F2933]">
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
           {isAuthenticated && firstName ? `Welcome back, ${firstName}` : 'Ready to train smart'}
         </h1>
         {!isAuthenticated && (
-          <p className="mt-1 text-xs font-medium text-[#52606D]">
+          <p className="mt-1 text-xs font-medium text-[#94A3B8]">
             <button
               type="button"
               onClick={() => onNavigate('profiles', 'routines')}
-              className="font-bold text-[#2F9D8E] underline underline-offset-2"
+              className="font-bold text-teal-300 underline underline-offset-2"
             >
               Sign in with Supabase
             </button>{' '}
@@ -206,15 +200,15 @@ export function HomeScreen({
       </section>
 
       {/* Today's Progress Card */}
-      <section aria-label="Today's Progress" className="il-card p-5">
+      <section aria-label="Today's Progress" className="glass-card p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#52606D]">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8]">
                 Today&apos;s Progress
               </span>
               {isLoadingData && (
-                <span className="rounded-full bg-[#2F9D8E]/15 px-2 py-0.5 text-[10px] font-bold text-[#2F9D8E]">
+                <span className="rounded-full border border-teal-300/25 bg-teal-400/15 px-2 py-0.5 text-[10px] font-bold text-teal-200">
                   Syncing…
                 </span>
               )}
@@ -222,26 +216,26 @@ export function HomeScreen({
 
             <div className="mt-3 grid grid-cols-3 gap-2">
               <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#52606D]">Sessions</p>
-                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#1F2933]">
+                <p className="text-[11px] font-semibold text-[#64748B]">Sessions</p>
+                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F8FAFC]">
                   {todayStats.workoutsCount}
                 </p>
               </div>
               <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#52606D]">Minutes</p>
-                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#2F9D8E]">
+                <p className="text-[11px] font-semibold text-[#64748B]">Minutes</p>
+                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-teal-300">
                   {todayStats.minutes}
                 </p>
               </div>
               <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#52606D]">Calories</p>
+                <p className="text-[11px] font-semibold text-[#64748B]">Calories</p>
                 <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F39C6B]">
                   {todayStats.calories}
                 </p>
               </div>
             </div>
 
-            <p className="mt-3 text-xs font-medium text-[#52606D]">
+            <p className="mt-3 text-xs font-medium text-[#94A3B8]">
               Goal: {preferences.dailyMinutesGoal} min ·{' '}
               <span className="font-bold text-[#F39C6B]">
                 {preferences.dailyCalorieGoal} kcal
@@ -257,7 +251,7 @@ export function HomeScreen({
                 cy="54"
                 r={radius}
                 fill="none"
-                stroke="rgba(47, 157, 142, 0.16)"
+                stroke="rgba(255, 255, 255, 0.1)"
                 strokeWidth="10"
               />
               <circle
@@ -265,7 +259,7 @@ export function HomeScreen({
                 cy="54"
                 r={radius}
                 fill="none"
-                stroke="#2F9D8E"
+                stroke="#2DD4BF"
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -274,34 +268,34 @@ export function HomeScreen({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-extrabold tabular-nums text-[#1F2933]">
+              <span className="text-xl font-extrabold tabular-nums text-[#F8FAFC]">
                 {todayStats.completionPct}%
               </span>
-              <span className="text-[10px] font-bold text-[#52606D]">Daily Goal</span>
+              <span className="text-[10px] font-bold text-[#94A3B8]">Daily Goal</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* Weekly Activity Bar Chart Card */}
-      <section aria-label="Weekly Activity" className="il-card p-5">
+      <section aria-label="Weekly Activity" className="glass-card p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#2F9D8E]/15 text-[#2F9D8E]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-teal-300/25 bg-teal-400/15 text-teal-300">
               <TrendingUp className="h-4 w-4" strokeWidth={2.4} />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-[#1F2933]">Weekly Activity</h2>
-              <p className="text-[11px] font-semibold text-[#52606D]">
+              <h2 className="text-sm font-extrabold text-[#F8FAFC]">Weekly Activity</h2>
+              <p className="text-[11px] font-semibold text-[#94A3B8]">
                 {selectedDay.label}: {selectedDay.minutes} min ·{' '}
                 <span className="text-[#F39C6B]">{selectedDay.calories} kcal</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] font-bold text-[#52606D]">
+          <div className="flex items-center gap-2.5 text-[10px] font-bold text-[#94A3B8]">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#2F9D8E]" />
+              <span className="h-2 w-2 rounded-full bg-teal-400" />
               Strength
             </span>
             <span className="flex items-center gap-1">
@@ -330,9 +324,9 @@ export function HomeScreen({
                   <div
                     className={`relative w-6 overflow-hidden rounded-full transition-all ${
                       day.minutes === 0
-                        ? 'bg-slate-300/45'
+                        ? 'bg-white/10'
                         : isSelected
-                          ? 'ring-2 ring-[#2F9D8E]/40'
+                          ? 'ring-2 ring-teal-300/60'
                           : ''
                     }`}
                     style={{ height: `${totalHeightPct}%` }}
@@ -352,7 +346,7 @@ export function HomeScreen({
                 </div>
                 <span
                   className={`text-[11px] font-bold ${
-                    isSelected ? 'text-[#2F9D8E]' : 'text-[#52606D]'
+                    isSelected ? 'text-teal-300' : 'text-[#64748B]'
                   }`}
                 >
                   {day.label}
@@ -365,7 +359,7 @@ export function HomeScreen({
 
       {/* 2x2 Quick Actions Grid */}
       <section aria-label="Quick Actions">
-        <h2 className="mb-2.5 px-0.5 text-sm font-extrabold text-[#1F2933]">Quick Actions</h2>
+        <h2 className="mb-2.5 px-0.5 text-sm font-extrabold text-[#F8FAFC]">Quick Actions</h2>
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -376,14 +370,14 @@ export function HomeScreen({
                 onNavigate('explore');
               }
             }}
-            className="il-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
+            className="glass-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#2F9D8E] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#0B0D10] shadow-sm">
               <Play className="h-5 w-5" strokeWidth={2.4} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#1F2933]">Start Workout</p>
-              <p className="text-[11px] font-semibold text-[#52606D]">
+              <p className="text-sm font-extrabold text-[#F8FAFC]">Start Workout</p>
+              <p className="text-[11px] font-semibold text-[#94A3B8]">
                 {profiles.length > 0 ? `${profiles.length} saved routines` : 'Browse library'}
               </p>
             </div>
@@ -392,42 +386,42 @@ export function HomeScreen({
           <button
             type="button"
             onClick={() => onNavigate('scan')}
-            className="il-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
+            className="glass-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1F2933] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-teal-300/30 bg-teal-400/20 text-teal-200 shadow-sm">
               <Camera className="h-5 w-5" strokeWidth={2.3} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#1F2933]">Scan Equipment</p>
-              <p className="text-[11px] font-semibold text-[#52606D]">AI Vision guide</p>
+              <p className="text-sm font-extrabold text-[#F8FAFC]">Scan Equipment</p>
+              <p className="text-[11px] font-semibold text-[#94A3B8]">AI Vision guide</p>
             </div>
           </button>
 
           <button
             type="button"
             onClick={onOpenCardioModal}
-            className="il-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
+            className="glass-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F39C6B] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F39C6B]/35 bg-[#F39C6B]/20 text-[#F39C6B] shadow-sm">
               <Flame className="h-5 w-5" strokeWidth={2.4} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#1F2933]">Cardio Log</p>
-              <p className="text-[11px] font-semibold text-[#52606D]">Run, cycle &amp; burn</p>
+              <p className="text-sm font-extrabold text-[#F8FAFC]">Cardio Log</p>
+              <p className="text-[11px] font-semibold text-[#94A3B8]">Run, cycle &amp; burn</p>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('profiles', 'routines')}
-            className="il-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
+            className="glass-card flex min-h-[104px] flex-col justify-between p-4 text-left transition active:scale-98"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#2F9D8E]/15 text-[#2F9D8E]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#F8FAFC]">
               <ListChecks className="h-5 w-5" strokeWidth={2.4} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#1F2933]">My Routines</p>
-              <p className="text-[11px] font-semibold text-[#52606D]">Custom profiles</p>
+              <p className="text-sm font-extrabold text-[#F8FAFC]">My Routines</p>
+              <p className="text-[11px] font-semibold text-[#94A3B8]">Custom profiles</p>
             </div>
           </button>
         </div>
@@ -435,15 +429,15 @@ export function HomeScreen({
 
       {/* Optional quick routine launcher when user has saved profiles */}
       {showRoutinePicker && profiles.length > 0 && (
-        <section className="il-card p-4">
+        <section className="glass-card p-4">
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#2F9D8E]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
               Choose a Saved Routine
             </h3>
             <button
               type="button"
               onClick={() => onNavigate('explore')}
-              className="text-xs font-bold text-[#52606D] underline"
+              className="text-xs font-bold text-[#94A3B8] underline"
             >
               Or browse Explore
             </button>
@@ -460,14 +454,12 @@ export function HomeScreen({
                 className="il-card-subtle flex w-full items-center justify-between px-3.5 py-3 text-left"
               >
                 <div>
-                  <p className="text-sm font-extrabold text-[#1F2933]">{profile.name}</p>
-                  <p className="text-[11px] font-semibold text-[#52606D]">
+                  <p className="text-sm font-extrabold text-[#F8FAFC]">{profile.name}</p>
+                  <p className="text-[11px] font-semibold text-[#94A3B8]">
                     {profile.focusArea} · {profile.exercises.length} exercises
                   </p>
                 </div>
-                <span className="rounded-full bg-[#2F9D8E] px-3 py-1 text-xs font-extrabold text-white">
-                  Start
-                </span>
+                <span className="il-btn-primary px-3.5 py-1.5 text-xs">Start</span>
               </button>
             ))}
           </div>

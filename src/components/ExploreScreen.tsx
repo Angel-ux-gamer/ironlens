@@ -87,11 +87,9 @@ export function ExploreScreen({
   const [equipmentFilter, setEquipmentFilter] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState(24);
 
-  // Workout Detail state (supports live exercise swapping)
   const [selectedWorkout, setSelectedWorkout] = useState<CatalogWorkout | null>(null);
   const [activeWorkoutExerciseIdx, setActiveWorkoutExerciseIdx] = useState(0);
 
-  // Exercise Detail modal & Smart Alternatives bottom sheet
   const [detailExercise, setDetailExercise] = useState<ExerciseDbItem | null>(null);
   const [swapTarget, setSwapTarget] = useState<{
     exercise: ExerciseDbItem;
@@ -222,47 +220,47 @@ export function ExploreScreen({
             setSelectedWorkout(null);
             setActiveWorkoutExerciseIdx(0);
           }}
-          className="il-card inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-extrabold text-[#1F2933]"
+          className="il-pill inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold text-[#F8FAFC]"
         >
-          <ArrowLeft className="h-4 w-4 text-[#2F9D8E]" strokeWidth={2.5} />
+          <ArrowLeft className="h-4 w-4 text-teal-300" strokeWidth={2.5} />
           <span>Back to Explore</span>
         </button>
 
         {/* Hero Image + Stats Row */}
-        <div className="il-card overflow-hidden">
-          <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#2F9D8E] to-[#1A5C53]">
+        <div className="glass-card overflow-hidden">
+          <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#0F2E2E] to-[#141820]">
             <WorkoutCoverImage
               key={selectedWorkout.coverImage}
               src={selectedWorkout.coverImage}
               alt={selectedWorkout.title}
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 text-white">
-              <span className="inline-block rounded-full bg-[#2F9D8E] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+              <span className="inline-block rounded-full border border-teal-300/35 bg-teal-400/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-200 backdrop-blur-md">
                 {selectedWorkout.category}
               </span>
-              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight">
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
                 {selectedWorkout.title}
               </h1>
-              <p className="mt-0.5 text-xs font-medium text-white/85">
+              <p className="mt-0.5 text-xs font-medium text-white/80">
                 {selectedWorkout.subtitle}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-slate-200/70 p-4 text-center">
+          <div className="grid grid-cols-3 divide-x divide-white/10 p-4 text-center">
             <div>
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#52606D]">
-                <Clock className="h-3.5 w-3.5 text-[#2F9D8E]" />
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
+                <Clock className="h-3.5 w-3.5 text-teal-300" />
                 Duration
               </p>
-              <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#1F2933]">
+              <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#F8FAFC]">
                 {selectedWorkout.durationMinutes} min
               </p>
             </div>
             <div>
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#52606D]">
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
                 <Flame className="h-3.5 w-3.5 text-[#F39C6B]" />
                 Calories
               </p>
@@ -271,11 +269,11 @@ export function ExploreScreen({
               </p>
             </div>
             <div>
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#52606D]">
-                <Sparkles className="h-3.5 w-3.5 text-[#2F9D8E]" />
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
+                <Sparkles className="h-3.5 w-3.5 text-teal-300" />
                 Level
               </p>
-              <p className="mt-0.5 text-base font-extrabold text-[#1F2933]">
+              <p className="mt-0.5 text-base font-extrabold text-[#F8FAFC]">
                 {selectedWorkout.level}
               </p>
             </div>
@@ -284,20 +282,20 @@ export function ExploreScreen({
 
         {/* Live 2-Frame ExerciseAnimator inside Workout Detail View */}
         {activeDbExercise && (
-          <section className="il-card p-4">
+          <section className="glass-card p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#2F9D8E]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-teal-300">
                   Form Preview · Exercise {activeWorkoutExerciseIdx + 1}
                 </p>
-                <h2 className="text-base font-extrabold text-[#1F2933]">
+                <h2 className="text-base font-extrabold text-[#F8FAFC]">
                   {activeDbExercise.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailExercise(activeDbExercise)}
-                className="rounded-full bg-[#2F9D8E]/12 px-3 py-1.5 text-[11px] font-extrabold text-[#2F9D8E]"
+                className="il-btn-teal px-3 py-1.5 text-[11px] font-bold"
               >
                 Instructions
               </button>
@@ -307,8 +305,8 @@ export function ExploreScreen({
         )}
 
         {/* Exercises List with Swap & Add */}
-        <section className="il-card p-4">
-          <h2 className="mb-3 text-sm font-extrabold text-[#1F2933]">
+        <section className="glass-card p-4">
+          <h2 className="mb-3 text-sm font-extrabold text-[#F8FAFC]">
             Exercises ({selectedWorkout.exercises.length})
           </h2>
           <div className="space-y-2.5">
@@ -322,7 +320,7 @@ export function ExploreScreen({
                 <div
                   key={`${ex.exerciseId}-${idx}`}
                   className={`il-card-subtle p-3.5 transition ${
-                    isSelectedRow ? 'ring-2 ring-[#2F9D8E]' : ''
+                    isSelectedRow ? 'ring-1 ring-teal-300/60' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -332,16 +330,16 @@ export function ExploreScreen({
                       className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F9D8E] text-[10px] font-extrabold text-white">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-[#0B0D10]">
                           {idx + 1}
                         </span>
-                        <p className="truncate text-sm font-extrabold text-[#1F2933]">{ex.name}</p>
+                        <p className="truncate text-sm font-extrabold text-[#F8FAFC]">{ex.name}</p>
                       </div>
-                      <p className="mt-1 text-xs font-bold text-[#2F9D8E]">
+                      <p className="mt-1 text-xs font-bold text-teal-300">
                         {ex.sets} sets × {ex.reps} ·{' '}
-                        <span className="text-[#52606D]">{formatLabel(ex.equipment)}</span>
+                        <span className="text-[#94A3B8]">{formatLabel(ex.equipment)}</span>
                       </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[#52606D]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
                         {ex.restNotes}
                       </p>
                     </button>
@@ -349,7 +347,7 @@ export function ExploreScreen({
                     <button
                       type="button"
                       onClick={() => handleAddCatalogExercise(ex)}
-                      className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#2F9D8E]/15 px-3 text-xs font-extrabold text-[#2F9D8E] transition hover:bg-[#2F9D8E] hover:text-white"
+                      className="il-btn-teal inline-flex min-h-[36px] shrink-0 items-center gap-1 px-3 text-xs font-bold"
                     >
                       <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
                       <span>Add</span>
@@ -364,7 +362,7 @@ export function ExploreScreen({
                         setActiveWorkoutExerciseIdx(idx);
                         if (dbMatch) setDetailExercise(dbMatch);
                       }}
-                      className="rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#1F2933] shadow-2xs"
+                      className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-[#F8FAFC] transition hover:bg-white/15"
                     >
                       Animate &amp; Guide
                     </button>
@@ -375,7 +373,7 @@ export function ExploreScreen({
                         onClick={() =>
                           setSwapTarget({ exercise: dbMatch, workoutExerciseIdx: idx })
                         }
-                        className="inline-flex items-center gap-1 rounded-full bg-[#F39C6B]/18 px-3 py-1.5 text-[11px] font-extrabold text-[#C2410C] transition hover:bg-[#F39C6B] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#F39C6B]/30 bg-[#F39C6B]/15 px-3 py-1.5 text-[11px] font-bold text-[#F39C6B] transition hover:bg-[#F39C6B]/25"
                       >
                         <ArrowLeftRight className="h-3 w-3" />
                         <span>See Alternatives / Swap</span>
@@ -388,17 +386,16 @@ export function ExploreScreen({
           </div>
         </section>
 
-        {/* Full-Width Teal Start Workout Button */}
+        {/* Full-Width High-Contrast Start Workout Button */}
         <button
           type="button"
           onClick={() => onStartWorkout(selectedWorkout)}
-          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-3xl bg-[#2F9D8E] px-6 text-base font-extrabold text-white shadow-lg transition hover:bg-[#258578] active:scale-98"
+          className="il-btn-primary flex min-h-[54px] w-full items-center justify-center gap-2 px-6 text-base"
         >
           <Play className="h-5 w-5" strokeWidth={2.5} />
           <span>Start Workout</span>
         </button>
 
-        {/* Modals inside Workout Detail */}
         <ExerciseDetailModal
           exercise={detailExercise}
           onClose={() => setDetailExercise(null)}
@@ -439,15 +436,15 @@ export function ExploreScreen({
   return (
     <div className="space-y-4">
       <header className="pt-1">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#2F9D8E]">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
           Workouts, Cardio &amp; 887+ Exercises
         </p>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#1F2933]">Explore</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#F8FAFC]">Explore</h1>
       </header>
 
-      {/* Instant Search Bar in Frosted Pill */}
-      <div className="il-pill flex items-center gap-2.5 rounded-full px-4 py-2">
-        <Search className="h-5 w-5 shrink-0 text-[#475569]" />
+      {/* Instant Search Bar in Translucent Dark Well */}
+      <div className="il-input flex items-center gap-2.5 rounded-full px-4 py-1.5">
+        <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
         <input
           type="search"
           value={query}
@@ -457,7 +454,7 @@ export function ExploreScreen({
           }}
           placeholder="Search exercises, muscles, equipment..."
           aria-label="Search exercises and workouts"
-          className="min-h-[40px] w-full bg-transparent text-sm font-semibold text-[#141A21] placeholder:text-[#475569]/75 focus:outline-none"
+          className="min-h-[40px] w-full bg-transparent text-sm font-semibold text-[#F8FAFC] placeholder:text-white/35 focus:outline-none"
         />
       </div>
 
@@ -479,10 +476,10 @@ export function ExploreScreen({
                 setCategoryFilter(cat);
                 setVisibleCount(24);
               }}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 text-xs font-extrabold transition ${
+              className={`min-h-[40px] shrink-0 rounded-full px-4 text-xs font-bold transition ${
                 isActive
-                  ? 'bg-[#2F9D8E] text-white shadow-[0_6px_18px_rgba(47,157,142,0.3)]'
-                  : 'il-pill text-[#475569] hover:text-[#141A21]'
+                  ? 'il-segmented-active text-white'
+                  : 'il-pill text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               {cat}
@@ -504,7 +501,7 @@ export function ExploreScreen({
               setMuscleFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#141A21] focus:outline-none"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-bold text-[#F8FAFC] focus:outline-none"
           >
             <option value="all">All Muscle Groups</option>
             {muscleOptions.map((m) => (
@@ -514,7 +511,7 @@ export function ExploreScreen({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
             strokeWidth={2.3}
           />
         </div>
@@ -530,7 +527,7 @@ export function ExploreScreen({
               setEquipmentFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#141A21] focus:outline-none"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-bold text-[#F8FAFC] focus:outline-none"
           >
             <option value="all">All Equipment</option>
             {equipmentOptions.map((eq) => (
@@ -540,7 +537,7 @@ export function ExploreScreen({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
             strokeWidth={2.3}
           />
         </div>
@@ -550,13 +547,13 @@ export function ExploreScreen({
       {filteredGuidedWorkouts.length > 0 && (
         <section aria-label="Guided Workouts">
           <div className="mb-2 flex items-center justify-between px-0.5">
-            <h2 className="text-sm font-extrabold text-[#1F2933]">Guided Workouts</h2>
-            <span className="text-[11px] font-bold text-[#2F9D8E]">
+            <h2 className="text-sm font-extrabold text-[#F8FAFC]">Guided Workouts</h2>
+            <span className="text-[11px] font-bold text-teal-300">
               {filteredGuidedWorkouts.length} programs
             </span>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto pb-2 pr-4 -mx-4 px-4 snap-x snap-mandatory no-scrollbar">
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pr-4 no-scrollbar">
             {filteredGuidedWorkouts.map((workout) => (
               <button
                 key={workout.id}
@@ -567,23 +564,25 @@ export function ExploreScreen({
                 }}
                 className="glass-card group w-[240px] shrink-0 snap-start overflow-hidden rounded-3xl text-left transition active:scale-98"
               >
-                <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-[#2F9D8E] to-[#1A5C53]">
+                <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-[#0F2E2E] to-[#141820]">
                   <WorkoutCoverImage
                     src={workout.coverImage}
                     alt={workout.title}
                     className="h-32 w-full object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-md">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+                  <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
                     {workout.category}
                   </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white backdrop-blur-md">
+                  <span className="absolute right-2.5 top-2.5 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-white backdrop-blur-md">
                     {workout.calories} kcal · {workout.durationMinutes}m
                   </span>
                 </div>
                 <div className="p-3.5">
-                  <h3 className="truncate text-sm font-extrabold text-[#141A21]">{workout.title}</h3>
-                  <p className="mt-1 truncate text-[11px] font-medium text-[#475569]">
+                  <h3 className="truncate text-sm font-extrabold text-[#F8FAFC]">
+                    {workout.title}
+                  </h3>
+                  <p className="mt-1 truncate text-[11px] font-medium text-[#94A3B8]">
                     {workout.durationMinutes} min · {workout.equipment}
                   </p>
                 </div>
@@ -596,25 +595,27 @@ export function ExploreScreen({
       {/* Full free-exercise-db Exercise Library */}
       <section aria-label="Exercise Library" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
-          <h2 className="text-sm font-extrabold text-[#1F2933]">Exercise Library</h2>
-          <span className="text-[11px] font-bold tabular-nums text-[#52606D]">
+          <h2 className="text-sm font-extrabold text-[#F8FAFC]">Exercise Library</h2>
+          <span className="text-[11px] font-bold tabular-nums text-[#94A3B8]">
             {isLoadingDb ? 'Loading…' : `${filteredExercises.length} exercises`}
           </span>
         </div>
 
         {dbError && (
-          <div className="il-card p-4 text-xs font-bold text-red-600">{dbError}</div>
+          <div className="glass-card border-red-400/30 p-4 text-xs font-bold text-red-300">
+            {dbError}
+          </div>
         )}
 
         {isLoadingDb ? (
-          <div className="il-card flex items-center justify-center gap-2 p-8 text-xs font-bold text-[#52606D]">
-            <Loader2 className="h-5 w-5 animate-spin text-[#2F9D8E]" />
+          <div className="glass-card flex items-center justify-center gap-2 p-8 text-xs font-bold text-[#94A3B8]">
+            <Loader2 className="h-5 w-5 animate-spin text-teal-300" />
             <span>Loading exercise library…</span>
           </div>
         ) : displayedExercises.length === 0 ? (
-          <div className="il-card p-8 text-center">
-            <p className="text-sm font-extrabold text-[#1F2933]">No matching exercises</p>
-            <p className="mt-1 text-xs font-medium text-[#52606D]">
+          <div className="glass-card p-8 text-center">
+            <p className="text-sm font-extrabold text-[#F8FAFC]">No matching exercises</p>
+            <p className="mt-1 text-xs font-medium text-[#94A3B8]">
               Try resetting your muscle or equipment filter.
             </p>
             <button
@@ -625,7 +626,7 @@ export function ExploreScreen({
                 setMuscleFilter('all');
                 setEquipmentFilter('all');
               }}
-              className="mt-3 rounded-full bg-[#2F9D8E] px-4 py-2 text-xs font-extrabold text-white"
+              className="il-btn-primary mt-3 px-4 py-2 text-xs"
             >
               Reset Filters
             </button>
@@ -638,12 +639,12 @@ export function ExploreScreen({
                 return (
                   <div
                     key={ex.id}
-                    className="il-card flex items-center gap-3 p-3"
+                    className="glass-card flex items-center gap-3 p-3"
                   >
                     <button
                       type="button"
                       onClick={() => setDetailExercise(ex)}
-                      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white"
                     >
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -663,14 +664,14 @@ export function ExploreScreen({
                       onClick={() => setDetailExercise(ex)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="truncate text-sm font-extrabold text-[#1F2933]">{ex.name}</p>
+                      <p className="truncate text-sm font-extrabold text-[#F8FAFC]">{ex.name}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         {ex.primaryMuscles[0] && (
-                          <span className="rounded-full bg-[#EF4444]/12 px-2 py-0.5 text-[10px] font-extrabold text-[#DC2626]">
+                          <span className="rounded-full border border-rose-400/25 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-200">
                             {formatLabel(ex.primaryMuscles[0])}
                           </span>
                         )}
-                        <span className="rounded-full bg-[#2F9D8E]/12 px-2 py-0.5 text-[10px] font-bold text-[#2F9D8E]">
+                        <span className="rounded-full border border-teal-300/25 bg-teal-400/15 px-2 py-0.5 text-[10px] font-bold text-teal-200">
                           {formatLabel(ex.equipment)}
                         </span>
                       </div>
@@ -680,7 +681,7 @@ export function ExploreScreen({
                       type="button"
                       onClick={() => handleAddDbExercise(ex)}
                       aria-label={`Add ${ex.name} to profile`}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2F9D8E]/15 text-[#2F9D8E] transition hover:bg-[#2F9D8E] hover:text-white"
+                      className="il-btn-teal flex h-10 w-10 shrink-0 items-center justify-center"
                     >
                       <Plus className="h-4 w-4" strokeWidth={2.6} />
                     </button>
@@ -693,7 +694,7 @@ export function ExploreScreen({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 24)}
-                className="il-card flex min-h-[48px] w-full items-center justify-center text-xs font-extrabold text-[#2F9D8E]"
+                className="il-pill flex min-h-[48px] w-full items-center justify-center rounded-full text-xs font-extrabold text-teal-200"
               >
                 Load More ({filteredExercises.length - visibleCount} remaining)
               </button>
@@ -702,7 +703,6 @@ export function ExploreScreen({
         )}
       </section>
 
-      {/* Exercise Detail Modal */}
       <ExerciseDetailModal
         exercise={detailExercise}
         onClose={() => setDetailExercise(null)}
@@ -716,7 +716,6 @@ export function ExploreScreen({
         }}
       />
 
-      {/* Smart Alternatives Bottom Sheet */}
       <AlternativesSheet
         key={swapTarget?.exercise.id ?? 'none'}
         sourceExercise={swapTarget?.exercise ?? null}

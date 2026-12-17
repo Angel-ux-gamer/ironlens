@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Eye, EyeOff, Loader2, Lock, LogIn, MailCheck, UserPlus, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2, Lock, LogIn, MailCheck, UserPlus } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 interface SupabaseAuthCardProps {
@@ -120,13 +120,13 @@ export function SupabaseAuthCard({
   };
 
   return (
-    <div className="il-card p-6">
+    <div className="glass-card p-6">
       <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2F9D8E]/15 text-[#2F9D8E]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-teal-300/25 bg-teal-400/15 text-teal-300">
           <Lock className="h-5 w-5" strokeWidth={2.4} />
         </div>
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-[#1F2933]">
+          <h2 className="text-xl font-extrabold tracking-tight text-[#F8FAFC]">
             {title ||
               (mode === 'login'
                 ? 'Sign in to IronLens'
@@ -134,32 +134,33 @@ export function SupabaseAuthCard({
                   ? 'Create IronLens Account'
                   : 'Reset Password')}
           </h2>
-          <p className="text-xs font-medium text-[#52606D]">
+          <p className="text-xs font-medium text-[#94A3B8]">
             {subtitle || 'Sync custom workout profiles & logs across all your devices.'}
           </p>
         </div>
       </div>
 
       {!supabaseConfigured && (
-        <div className="mb-4 rounded-2xl border border-[#F39C6B]/50 bg-[#F39C6B]/15 p-3 text-xs font-semibold text-[#1F2933]">
+        <div className="mb-4 rounded-2xl border border-[#F39C6B]/35 bg-[#F39C6B]/15 p-3 text-xs font-semibold text-[#FBD9C4]">
           Supabase keys are missing in this environment. Set{' '}
-          <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to
-          enable authentication.
+          <code className="text-white">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+          <code className="text-white">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable
+          authentication.
         </div>
       )}
 
       {mode !== 'forgot' ? (
-        <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-black/5 p-1">
+        <div className="il-segmented-track mb-5 grid grid-cols-2 gap-1">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setErrorMsg(null);
             }}
-            className={`min-h-[44px] rounded-xl text-sm font-bold transition ${
+            className={`min-h-[42px] rounded-full text-xs font-bold transition ${
               mode === 'login'
-                ? 'bg-[#2F9D8E] text-white shadow-sm'
-                : 'text-[#52606D] hover:text-[#1F2933]'
+                ? 'il-segmented-active'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Log In
@@ -170,10 +171,10 @@ export function SupabaseAuthCard({
               setMode('signup');
               setErrorMsg(null);
             }}
-            className={`min-h-[44px] rounded-xl text-sm font-bold transition ${
+            className={`min-h-[42px] rounded-full text-xs font-bold transition ${
               mode === 'signup'
-                ? 'bg-[#2F9D8E] text-white shadow-sm'
-                : 'text-[#52606D] hover:text-[#1F2933]'
+                ? 'il-segmented-active'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Sign Up
@@ -187,7 +188,7 @@ export function SupabaseAuthCard({
             setErrorMsg(null);
             setInfoMsg(null);
           }}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#2F9D8E]"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-teal-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Log In
@@ -197,7 +198,7 @@ export function SupabaseAuthCard({
       {errorMsg && (
         <div
           role="alert"
-          className="mb-4 rounded-2xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700"
+          className="mb-4 rounded-2xl border border-red-400/35 bg-red-500/15 px-3.5 py-2.5 text-xs font-bold text-red-200"
         >
           {errorMsg}
         </div>
@@ -206,9 +207,9 @@ export function SupabaseAuthCard({
       {infoMsg && (
         <div
           role="status"
-          className="mb-4 flex items-start gap-2 rounded-2xl border border-[#2F9D8E]/40 bg-[#2F9D8E]/10 px-3.5 py-2.5 text-xs font-bold text-[#1F2933]"
+          className="mb-4 flex items-start gap-2 rounded-2xl border border-teal-300/30 bg-teal-400/15 px-3.5 py-2.5 text-xs font-bold text-teal-200"
         >
-          <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2F9D8E]" />
+          <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
           <span>{infoMsg}</span>
         </div>
       )}
@@ -216,7 +217,7 @@ export function SupabaseAuthCard({
       <form onSubmit={handleSubmit} className="space-y-3.5">
         {mode === 'signup' && (
           <div>
-            <label htmlFor="il-fullname" className="mb-1.5 block text-xs font-bold text-[#1F2933]">
+            <label htmlFor="il-fullname" className="mb-1.5 block text-xs font-bold text-[#94A3B8]">
               Your Name
             </label>
             <input
@@ -227,13 +228,13 @@ export function SupabaseAuthCard({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g., Alex Morgan"
-              className="il-input min-h-[48px] w-full px-3.5 text-sm font-semibold text-[#1F2933]"
+              className="il-input min-h-[48px] w-full px-3.5 text-sm font-semibold"
             />
           </div>
         )}
 
         <div>
-          <label htmlFor="il-email" className="mb-1.5 block text-xs font-bold text-[#1F2933]">
+          <label htmlFor="il-email" className="mb-1.5 block text-xs font-bold text-[#94A3B8]">
             Email Address
           </label>
           <input
@@ -244,14 +245,14 @@ export function SupabaseAuthCard({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="il-input min-h-[48px] w-full px-3.5 text-sm font-semibold text-[#1F2933]"
+            className="il-input min-h-[48px] w-full px-3.5 text-sm font-semibold"
           />
         </div>
 
         {mode !== 'forgot' && (
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="il-password" className="text-xs font-bold text-[#1F2933]">
+              <label htmlFor="il-password" className="text-xs font-bold text-[#94A3B8]">
                 Password
               </label>
               {mode === 'login' && (
@@ -262,7 +263,7 @@ export function SupabaseAuthCard({
                     setErrorMsg(null);
                     setInfoMsg(null);
                   }}
-                  className="text-xs font-bold text-[#2F9D8E] hover:underline"
+                  className="text-xs font-bold text-teal-300 hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -278,13 +279,13 @@ export function SupabaseAuthCard({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 6 characters"
-                className="il-input min-h-[48px] flex-1 px-3.5 text-sm font-semibold text-[#1F2933]"
+                className="il-input min-h-[48px] flex-1 px-3.5 text-sm font-semibold"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="il-input flex min-h-[48px] min-w-[48px] items-center justify-center text-[#52606D]"
+                className="il-input flex min-h-[48px] min-w-[48px] items-center justify-center text-[#94A3B8]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -295,7 +296,7 @@ export function SupabaseAuthCard({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#2F9D8E] px-5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#258578] active:scale-98 disabled:opacity-60"
+          className="il-btn-primary mt-2 flex min-h-[50px] w-full items-center justify-center gap-2 px-5 text-sm active:scale-98 disabled:opacity-60"
         >
           {isSubmitting ? (
             <Loader2 className="h-5 w-5 animate-spin" />

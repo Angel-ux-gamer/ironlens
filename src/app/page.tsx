@@ -411,16 +411,16 @@ function IronLensShell() {
   };
 
   return (
-    <div className="relative min-h-dvh pb-32">
-      {/* Ambient Liquid Glass Pastel Orbs (hidden automatically in Solid UI) */}
+    <div className="relative min-h-dvh pb-32 text-[#F8FAFC]">
+      {/* Subtle Ambient Dark Liquid-Glass Light Orbs (hidden in Solid UI) */}
       <div
         aria-hidden="true"
         className="il-ambient-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <div className="il-orb-a absolute -left-24 -top-20 h-80 w-80 rounded-full bg-[#BCEFE4]/90 blur-3xl" />
-        <div className="il-orb-b absolute -right-20 top-24 h-80 w-80 rounded-full bg-[#FFD8BE]/85 blur-3xl" />
-        <div className="il-orb-c absolute -bottom-24 left-8 h-96 w-96 rounded-full bg-[#D6E4FF]/80 blur-3xl" />
-        <div className="il-orb-a absolute bottom-20 right-4 h-72 w-72 rounded-full bg-[#FFF7EE]/90 blur-3xl" />
+        <div className="il-orb-a absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#0F2E2E]/35 blur-3xl" />
+        <div className="il-orb-b absolute -right-20 top-28 h-80 w-80 rounded-full bg-[#1E1B4B]/30 blur-3xl" />
+        <div className="il-orb-c absolute -bottom-24 left-8 h-96 w-96 rounded-full bg-[#1E293B]/35 blur-3xl" />
+        <div className="il-orb-a absolute bottom-24 right-4 h-72 w-72 rounded-full bg-[#0F2E2E]/25 blur-3xl" />
       </div>
 
       <PwaRegister />
@@ -539,10 +539,10 @@ function IronLensShell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed left-4 right-4 top-4 z-50 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl bg-[#1F2933] px-4 py-3 text-xs font-bold text-white shadow-xl"
+          className="fixed left-4 right-4 top-4 z-50 mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-white/15 bg-[#0E1117]/90 px-4 py-3 text-xs font-bold text-[#F8FAFC] shadow-2xl backdrop-blur-xl"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F9D8E]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-300" />
             <span>{toastMessage}</span>
           </div>
           <button

@@ -2,12 +2,11 @@
 
 :root {
   --il-teal: #2F9D8E;
-  --il-teal-dark: #258578;
-  --il-teal-soft: rgba(47, 157, 142, 0.14);
+  --il-teal-glow: #5EEAD4;
   --il-peach: #F39C6B;
-  --il-peach-soft: rgba(243, 156, 107, 0.16);
-  --il-charcoal: #141A21;
-  --il-muted: #475569;
+  --il-text-primary: #F8FAFC;
+  --il-text-secondary: #94A3B8;
+  --il-text-muted: #64748B;
 }
 
 @theme inline {
@@ -16,36 +15,37 @@
 
 html {
   font-size: 16px;
+  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: var(--font-sans);
-  color: var(--il-charcoal);
+  color: var(--il-text-primary);
   min-height: 100dvh;
   overflow-x: hidden;
-  background-color: #F4F6F8;
+  background-color: #060709;
 }
 
-/* Glass UI Root Mesh (Default) */
+/* Dark Obsidian-to-Charcoal Canvas (Glass UI Default) */
 html[data-ui-style="glass"] body,
 html:not([data-ui-style="solid"]) body {
-  background: linear-gradient(145deg, #BCEFE4 0%, #FFF7EE 48%, #FFD8BE 82%, #D6E4FF 100%);
+  background: linear-gradient(160deg, #060709 0%, #090C11 50%, #0E1117 100%);
   background-attachment: fixed;
 }
 
-/* Solid UI Root */
+/* Flat Solid Dark Canvas (Solid UI) */
 html[data-ui-style="solid"] body {
-  background: #F4F6F8;
+  background: #0B0D12;
 }
 
-/* Slow-moving ambient pastel orbs behind Glass UI */
+/* Slow-moving subtle ambient light orbs behind Glass UI */
 @keyframes il-orb-drift-a {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(28px, 34px, 0) scale(1.08);
+    transform: translate3d(24px, 28px, 0) scale(1.06);
   }
 }
 
@@ -54,7 +54,7 @@ html[data-ui-style="solid"] body {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-32px, -26px, 0) scale(1.06);
+    transform: translate3d(-26px, -20px, 0) scale(1.05);
   }
 }
 
@@ -63,27 +63,27 @@ html[data-ui-style="solid"] body {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(20px, -28px, 0) scale(0.95);
+    transform: translate3d(18px, -24px, 0) scale(0.96);
   }
 }
 
 .il-orb-a {
-  animation: il-orb-drift-a 18s ease-in-out infinite;
+  animation: il-orb-drift-a 20s ease-in-out infinite;
 }
 
 .il-orb-b {
-  animation: il-orb-drift-b 22s ease-in-out infinite;
+  animation: il-orb-drift-b 24s ease-in-out infinite;
 }
 
 .il-orb-c {
-  animation: il-orb-drift-c 20s ease-in-out infinite;
+  animation: il-orb-drift-c 22s ease-in-out infinite;
 }
 
 html[data-ui-style="solid"] .il-ambient-mesh {
   display: none !important;
 }
 
-/* Apple-Style Liquid Glass Cards (.glass-card & .il-card) */
+/* Smoked Liquid Glass Cards (.glass-card & .il-card) */
 .glass-card,
 .il-card {
   border-radius: 1.5rem;
@@ -94,63 +94,61 @@ html[data-ui-style="glass"] .glass-card,
 html[data-ui-style="glass"] .il-card,
 html:not([data-ui-style="solid"]) .glass-card,
 html:not([data-ui-style="solid"]) .il-card {
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.05);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 8px 32px rgba(31, 41, 51, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+    0 10px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 html[data-ui-style="solid"] .glass-card,
 html[data-ui-style="solid"] .il-card {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  background-color: #141820;
+  border: 1px solid #242A35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-/* Nested Subtle Surface */
+/* Nested Subtle Smoked Glass Surface */
 .il-card-subtle {
   border-radius: 1.25rem;
 }
 
 html[data-ui-style="glass"] .il-card-subtle,
 html:not([data-ui-style="solid"]) .il-card-subtle {
-  background: rgba(255, 255, 255, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 html[data-ui-style="solid"] .il-card-subtle {
-  background-color: #F8FAFC;
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background-color: #1A202B;
+  border: 1px solid #28303E;
 }
 
-/* Frosted Pills (Search bar, Category chips, Filter dropdowns) */
+/* Smoked Glass Pills (Search bar, Category chips, Filter dropdowns) */
 .il-pill {
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 html[data-ui-style="glass"] .il-pill,
 html:not([data-ui-style="solid"]) .il-pill {
-  background: rgba(255, 255, 255, 0.44);
+  background: rgba(255, 255, 255, 0.06);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 6px 24px rgba(31, 41, 51, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+    0 6px 24px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 html[data-ui-style="solid"] .il-pill {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.92);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  background-color: #141820;
+  border: 1px solid #242A35;
 }
 
 /* Modals & Bottom Sheets */
@@ -160,46 +158,117 @@ html[data-ui-style="solid"] .il-pill {
 
 html[data-ui-style="glass"] .il-modal-surface,
 html:not([data-ui-style="solid"]) .il-modal-surface {
-  background: rgba(255, 255, 255, 0.58);
-  -webkit-backdrop-filter: blur(30px) saturate(185%);
-  backdrop-filter: blur(30px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(14, 17, 23, 0.82);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 20px 56px -10px rgba(20, 26, 33, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 html[data-ui-style="solid"] .il-modal-surface {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.2);
+  background-color: #141820;
+  border: 1px solid #242A35;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-/* Inputs */
+/* Translucent Dark Input Wells */
 .il-input {
   border-radius: 1rem;
+  color: #F8FAFC;
   outline: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 html[data-ui-style="glass"] .il-input,
 html:not([data-ui-style="solid"]) .il-input {
-  background: rgba(255, 255, 255, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 html[data-ui-style="solid"] .il-input {
-  background-color: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background-color: #0E1218;
+  border: 1px solid #262E3B;
+}
+
+.il-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .il-input:focus {
-  border-color: #2F9D8E;
-  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+select option {
+  background-color: #0E1117;
+  color: #F8FAFC;
+}
+
+/* Segmented Controls matching Bottom Dock */
+.il-segmented-track {
+  border-radius: 9999px;
+  padding: 0.25rem;
+}
+
+html[data-ui-style="glass"] .il-segmented-track,
+html:not([data-ui-style="solid"]) .il-segmented-track {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-ui-style="solid"] .il-segmented-track {
+  background: #0B0D12;
+  border: 1px solid #242A35;
+}
+
+.il-segmented-active {
+  border-radius: 9999px;
+  color: #FFFFFF;
+}
+
+html[data-ui-style="glass"] .il-segmented-active,
+html:not([data-ui-style="solid"]) .il-segmented-active {
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+html[data-ui-style="solid"] .il-segmented-active {
+  background: #242A35;
+  border: 1px solid #333C4D;
+}
+
+/* Primary Buttons */
+.il-btn-primary {
+  background-color: #FFFFFF;
+  color: #0B0D10;
+  font-weight: 700;
+  border-radius: 9999px;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14);
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.il-btn-primary:hover {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
+.il-btn-teal {
+  background: rgba(45, 212, 191, 0.2);
+  color: #99F6E4;
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  border-radius: 9999px;
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.il-btn-teal:hover {
+  background: rgba(45, 212, 191, 0.28);
 }
 
 /* Bottom Nav Liquid Glass Lens */

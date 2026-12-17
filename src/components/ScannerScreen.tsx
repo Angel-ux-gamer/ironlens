@@ -137,19 +137,18 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
   return (
     <div className="space-y-4">
       <header className="pt-1">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#2F9D8E]">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
           Gemini Vision AI
         </p>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#1F2933]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
           AI Equipment Scanner
         </h1>
-        <p className="mt-1 text-xs font-medium text-[#52606D]">
+        <p className="mt-1 text-xs font-medium text-[#94A3B8]">
           Point your camera at any gym machine, bench, cable stack, or free weight for instant
           setup instructions and exercises.
         </p>
       </header>
 
-      {/* Hidden inputs for Camera & File Upload */}
       <input
         ref={cameraInputRef}
         type="file"
@@ -167,9 +166,9 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
       />
 
       {/* Capture Card */}
-      <section className="il-card p-5">
+      <section className="glass-card p-5">
         {previewUrl ? (
-          <div className="relative mb-4 h-64 w-full overflow-hidden rounded-2xl bg-black/5">
+          <div className="relative mb-4 h-64 w-full overflow-hidden rounded-2xl border border-white/15 bg-black/30">
             <Image
               src={previewUrl}
               alt="Scanned gym equipment"
@@ -178,28 +177,28 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
               className="object-cover"
             />
             {isScanning && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white">
-                <Loader2 className="h-9 w-9 animate-spin text-[#2F9D8E]" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-sm">
+                <Loader2 className="h-9 w-9 animate-spin text-teal-300" />
                 <p className="mt-2 text-sm font-extrabold">Analyzing equipment…</p>
               </div>
             )}
           </div>
         ) : (
           <div className="il-card-subtle mb-4 flex flex-col items-center justify-center px-4 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2F9D8E]/15 text-[#2F9D8E]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-teal-300/30 bg-teal-400/15 text-teal-300">
               <Sparkles className="h-7 w-7" strokeWidth={2.2} />
             </div>
-            <p className="mt-3 text-sm font-extrabold text-[#1F2933]">
+            <p className="mt-3 text-sm font-extrabold text-[#F8FAFC]">
               Ready to identify your machine
             </p>
-            <p className="mt-1 max-w-xs text-xs font-medium text-[#52606D]">
+            <p className="mt-1 max-w-xs text-xs font-medium text-[#94A3B8]">
               Works with cable towers, leg presses, smith machines, kettlebells, benches, and more.
             </p>
           </div>
         )}
 
         <div className="mb-3">
-          <label htmlFor="scan-hint" className="mb-1 block text-xs font-bold text-[#1F2933]">
+          <label htmlFor="scan-hint" className="mb-1 block text-xs font-bold text-[#94A3B8]">
             Optional Context Note
           </label>
           <input
@@ -208,7 +207,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
             value={hint}
             onChange={(e) => setHint(e.target.value)}
             placeholder="e.g., Focusing on upper chest today"
-            className="il-input min-h-[44px] w-full px-3.5 text-sm font-medium text-[#1F2933]"
+            className="il-input min-h-[44px] w-full px-3.5 text-sm font-medium"
           />
         </div>
 
@@ -217,7 +216,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
             type="button"
             disabled={isScanning}
             onClick={() => cameraInputRef.current?.click()}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#2F9D8E] px-4 text-sm font-extrabold text-white shadow-md transition hover:bg-[#258578] active:scale-98 disabled:opacity-60"
+            className="il-btn-primary flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm active:scale-98 disabled:opacity-60"
           >
             <Camera className="h-5 w-5" />
             <span>Open Camera</span>
@@ -227,9 +226,9 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
             type="button"
             disabled={isScanning}
             onClick={() => uploadInputRef.current?.click()}
-            className="il-card-subtle flex min-h-[52px] items-center justify-center gap-2 px-4 text-sm font-extrabold text-[#1F2933] transition hover:bg-white active:scale-98 disabled:opacity-60"
+            className="il-btn-teal flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm font-bold active:scale-98 disabled:opacity-60"
           >
-            <ImagePlus className="h-5 w-5 text-[#2F9D8E]" />
+            <ImagePlus className="h-5 w-5" />
             <span>Upload Photo</span>
           </button>
         </div>
@@ -238,7 +237,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
           <button
             type="button"
             onClick={() => runEquipmentScan(imageBase64, mimeType, hint)}
-            className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-1.5 text-xs font-extrabold text-[#2F9D8E]"
+            className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-1.5 text-xs font-bold text-teal-300"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Re-analyze with current note</span>
@@ -249,7 +248,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
       {errorMsg && (
         <div
           role="alert"
-          className="il-card flex items-start gap-2.5 border-red-300 bg-red-50/90 p-4 text-xs font-bold text-red-700"
+          className="glass-card flex items-start gap-2.5 border-red-400/35 bg-red-500/15 p-4 text-xs font-bold text-red-200"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
@@ -259,22 +258,20 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
       {/* Structured AI Result */}
       {scanResult && (
         <div className="space-y-4">
-          {/* Equipment Identity */}
-          <section className="il-card p-5">
+          <section className="glass-card p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#2F9D8E]/15 px-3 py-1 text-[11px] font-extrabold text-[#2F9D8E]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/30 bg-teal-400/15 px-3 py-1 text-[11px] font-bold text-teal-200">
                   <Dumbbell className="h-3.5 w-3.5" />
                   {scanResult.category}
                 </span>
-                <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#1F2933]">
+                <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#F8FAFC]">
                   {scanResult.equipmentName}
                 </h2>
               </div>
-              <CheckCircle2 className="h-6 w-6 shrink-0 text-[#2F9D8E]" />
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-teal-300" />
             </div>
 
-            {/* How to Adjust & Safety Tips */}
             <div className="mt-4">
               <h3 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F39C6B]">
                 <ShieldAlert className="h-4 w-4" />
@@ -284,9 +281,9 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
                 {scanResult.adjustmentAndSafetyTips.map((tip, idx) => (
                   <li
                     key={idx}
-                    className="il-card-subtle flex items-start gap-2.5 p-3 text-xs font-semibold leading-relaxed text-[#1F2933]"
+                    className="il-card-subtle flex items-start gap-2.5 p-3 text-xs font-medium leading-relaxed text-[#F8FAFC]"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F9D8E] text-[10px] font-extrabold text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-[#0B0D10]">
                       {idx + 1}
                     </span>
                     <span>{tip}</span>
@@ -296,9 +293,8 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
             </div>
           </section>
 
-          {/* Exercises You Can Do With It */}
-          <section className="il-card p-5">
-            <h3 className="mb-3 text-sm font-extrabold text-[#1F2933]">
+          <section className="glass-card p-5">
+            <h3 className="mb-3 text-sm font-extrabold text-[#F8FAFC]">
               Exercises You Can Do With It
             </h3>
             <div className="space-y-2.5">
@@ -308,11 +304,11 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
                   className="il-card-subtle flex items-center justify-between gap-3 p-3.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-[#1F2933]">{exercise.name}</p>
-                    <p className="mt-0.5 text-xs font-bold text-[#2F9D8E]">
+                    <p className="text-sm font-extrabold text-[#F8FAFC]">{exercise.name}</p>
+                    <p className="mt-0.5 text-xs font-bold text-teal-300">
                       {exercise.targetMuscles} · {exercise.sets} × {exercise.reps}
                     </p>
-                    <p className="mt-0.5 text-[11px] font-medium text-[#52606D]">
+                    <p className="mt-0.5 text-[11px] font-medium text-[#94A3B8]">
                       {exercise.restNotes}
                     </p>
                   </div>
@@ -320,7 +316,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
                   <button
                     type="button"
                     onClick={() => handleAddScannedExercise(exercise)}
-                    className="inline-flex min-h-[42px] shrink-0 items-center gap-1 rounded-full bg-[#2F9D8E] px-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#258578] active:scale-95"
+                    className="il-btn-primary inline-flex min-h-[40px] shrink-0 items-center gap-1 px-3.5 text-xs active:scale-95"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
                     <span>Add to Profile</span>
