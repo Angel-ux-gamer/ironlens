@@ -411,7 +411,18 @@ function IronLensShell() {
   };
 
   return (
-    <div className="min-h-dvh pb-32">
+    <div className="relative min-h-dvh pb-32">
+      {/* Ambient Liquid Glass Pastel Orbs (hidden automatically in Solid UI) */}
+      <div
+        aria-hidden="true"
+        className="il-ambient-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div className="il-orb-a absolute -left-24 -top-20 h-80 w-80 rounded-full bg-[#BCEFE4]/90 blur-3xl" />
+        <div className="il-orb-b absolute -right-20 top-24 h-80 w-80 rounded-full bg-[#FFD8BE]/85 blur-3xl" />
+        <div className="il-orb-c absolute -bottom-24 left-8 h-96 w-96 rounded-full bg-[#D6E4FF]/80 blur-3xl" />
+        <div className="il-orb-a absolute bottom-20 right-4 h-72 w-72 rounded-full bg-[#FFF7EE]/90 blur-3xl" />
+      </div>
+
       <PwaRegister />
 
       <main className="mx-auto w-full max-w-md px-4 pt-3">

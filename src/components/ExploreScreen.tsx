@@ -445,9 +445,9 @@ export function ExploreScreen({
         <h1 className="text-2xl font-extrabold tracking-tight text-[#1F2933]">Explore</h1>
       </header>
 
-      {/* Instant Search Bar in Pill */}
-      <div className="il-card flex items-center gap-2.5 rounded-full px-4 py-2">
-        <Search className="h-5 w-5 shrink-0 text-[#52606D]" />
+      {/* Instant Search Bar in Frosted Pill */}
+      <div className="il-pill flex items-center gap-2.5 rounded-full px-4 py-2">
+        <Search className="h-5 w-5 shrink-0 text-[#475569]" />
         <input
           type="search"
           value={query}
@@ -457,7 +457,7 @@ export function ExploreScreen({
           }}
           placeholder="Search exercises, muscles, equipment..."
           aria-label="Search exercises and workouts"
-          className="min-h-[40px] w-full bg-transparent text-sm font-semibold text-[#1F2933] placeholder:text-[#52606D]/70 focus:outline-none"
+          className="min-h-[40px] w-full bg-transparent text-sm font-semibold text-[#141A21] placeholder:text-[#475569]/75 focus:outline-none"
         />
       </div>
 
@@ -481,8 +481,8 @@ export function ExploreScreen({
               }}
               className={`min-h-[40px] shrink-0 rounded-full px-4 text-xs font-extrabold transition ${
                 isActive
-                  ? 'bg-[#2F9D8E] text-white shadow-sm'
-                  : 'il-card text-[#52606D] hover:text-[#1F2933]'
+                  ? 'bg-[#2F9D8E] text-white shadow-[0_6px_18px_rgba(47,157,142,0.3)]'
+                  : 'il-pill text-[#475569] hover:text-[#141A21]'
               }`}
             >
               {cat}
@@ -493,7 +493,7 @@ export function ExploreScreen({
 
       {/* Muscle Group & Equipment Selectors */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="il-card relative rounded-full">
+        <div className="il-pill relative rounded-full">
           <label htmlFor="explore-muscle-filter" className="sr-only">
             Muscle Group
           </label>
@@ -504,7 +504,7 @@ export function ExploreScreen({
               setMuscleFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#1F2933] focus:outline-none"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#141A21] focus:outline-none"
           >
             <option value="all">All Muscle Groups</option>
             {muscleOptions.map((m) => (
@@ -514,12 +514,12 @@ export function ExploreScreen({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52606D]"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]"
             strokeWidth={2.3}
           />
         </div>
 
-        <div className="il-card relative rounded-full">
+        <div className="il-pill relative rounded-full">
           <label htmlFor="explore-equipment-filter" className="sr-only">
             Equipment
           </label>
@@ -530,7 +530,7 @@ export function ExploreScreen({
               setEquipmentFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#1F2933] focus:outline-none"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#141A21] focus:outline-none"
           >
             <option value="all">All Equipment</option>
             {equipmentOptions.map((eq) => (
@@ -540,7 +540,7 @@ export function ExploreScreen({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52606D]"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]"
             strokeWidth={2.3}
           />
         </div>
@@ -565,7 +565,7 @@ export function ExploreScreen({
                   setSelectedWorkout(workout);
                   setActiveWorkoutExerciseIdx(0);
                 }}
-                className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-3xl border border-black/5 bg-white text-left shadow-sm transition active:scale-98"
+                className="glass-card group w-[240px] shrink-0 snap-start overflow-hidden rounded-3xl text-left transition active:scale-98"
               >
                 <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-[#2F9D8E] to-[#1A5C53]">
                   <WorkoutCoverImage
@@ -582,8 +582,8 @@ export function ExploreScreen({
                   </span>
                 </div>
                 <div className="p-3.5">
-                  <h3 className="truncate text-sm font-extrabold text-[#1F2933]">{workout.title}</h3>
-                  <p className="mt-1 truncate text-[11px] font-medium text-[#52606D]">
+                  <h3 className="truncate text-sm font-extrabold text-[#141A21]">{workout.title}</h3>
+                  <p className="mt-1 truncate text-[11px] font-medium text-[#475569]">
                     {workout.durationMinutes} min · {workout.equipment}
                   </p>
                 </div>

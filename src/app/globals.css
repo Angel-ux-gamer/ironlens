@@ -6,8 +6,8 @@
   --il-teal-soft: rgba(47, 157, 142, 0.14);
   --il-peach: #F39C6B;
   --il-peach-soft: rgba(243, 156, 107, 0.16);
-  --il-charcoal: #1F2933;
-  --il-muted: #52606D;
+  --il-charcoal: #141A21;
+  --il-muted: #475569;
 }
 
 @theme inline {
@@ -27,49 +27,102 @@ body {
   background-color: #F4F6F8;
 }
 
-/* Glass UI (Default) */
+/* Glass UI Root Mesh (Default) */
 html[data-ui-style="glass"] body,
 html:not([data-ui-style="solid"]) body {
-  background: linear-gradient(135deg, #C6E6DF 0%, #F7F3EB 52%, #FBD9C4 100%);
+  background: linear-gradient(145deg, #BCEFE4 0%, #FFF7EE 48%, #FFD8BE 82%, #D6E4FF 100%);
   background-attachment: fixed;
 }
 
-/* Solid UI */
+/* Solid UI Root */
 html[data-ui-style="solid"] body {
   background: #F4F6F8;
 }
 
-/* Surface Primitives */
+/* Slow-moving ambient pastel orbs behind Glass UI */
+@keyframes il-orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, 34px, 0) scale(1.08);
+  }
+}
+
+@keyframes il-orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-32px, -26px, 0) scale(1.06);
+  }
+}
+
+@keyframes il-orb-drift-c {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -28px, 0) scale(0.95);
+  }
+}
+
+.il-orb-a {
+  animation: il-orb-drift-a 18s ease-in-out infinite;
+}
+
+.il-orb-b {
+  animation: il-orb-drift-b 22s ease-in-out infinite;
+}
+
+.il-orb-c {
+  animation: il-orb-drift-c 20s ease-in-out infinite;
+}
+
+html[data-ui-style="solid"] .il-ambient-mesh {
+  display: none !important;
+}
+
+/* Apple-Style Liquid Glass Cards (.glass-card & .il-card) */
+.glass-card,
 .il-card {
   border-radius: 1.5rem;
   transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
+html[data-ui-style="glass"] .glass-card,
 html[data-ui-style="glass"] .il-card,
+html:not([data-ui-style="solid"]) .glass-card,
 html:not([data-ui-style="solid"]) .il-card {
-  background-color: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 10px 30px -10px rgba(31, 41, 51, 0.1);
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 8px 32px rgba(31, 41, 51, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
 }
 
+html[data-ui-style="solid"] .glass-card,
 html[data-ui-style="solid"] .il-card {
   background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.85);
+  border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
+/* Nested Subtle Surface */
 .il-card-subtle {
   border-radius: 1.25rem;
 }
 
 html[data-ui-style="glass"] .il-card-subtle,
 html:not([data-ui-style="solid"]) .il-card-subtle {
-  background-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
 html[data-ui-style="solid"] .il-card-subtle {
@@ -77,17 +130,44 @@ html[data-ui-style="solid"] .il-card-subtle {
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
+/* Frosted Pills (Search bar, Category chips, Filter dropdowns) */
+.il-pill {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+html[data-ui-style="glass"] .il-pill,
+html:not([data-ui-style="solid"]) .il-pill {
+  background: rgba(255, 255, 255, 0.44);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 6px 24px rgba(31, 41, 51, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-ui-style="solid"] .il-pill {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* Modals & Bottom Sheets */
 .il-modal-surface {
   border-radius: 1.75rem;
 }
 
 html[data-ui-style="glass"] .il-modal-surface,
 html:not([data-ui-style="solid"]) .il-modal-surface {
-  background-color: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(28px);
-  backdrop-filter: blur(28px);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 24px 60px -12px rgba(31, 41, 51, 0.22);
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 20px 56px -10px rgba(20, 26, 33, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
 }
 
 html[data-ui-style="solid"] .il-modal-surface {
@@ -98,6 +178,7 @@ html[data-ui-style="solid"] .il-modal-surface {
   backdrop-filter: none;
 }
 
+/* Inputs */
 .il-input {
   border-radius: 1rem;
   outline: none;
@@ -106,8 +187,9 @@ html[data-ui-style="solid"] .il-modal-surface {
 
 html[data-ui-style="glass"] .il-input,
 html:not([data-ui-style="solid"]) .il-input {
-  background-color: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 html[data-ui-style="solid"] .il-input {
@@ -117,17 +199,20 @@ html[data-ui-style="solid"] .il-input {
 
 .il-input:focus {
   border-color: #2F9D8E;
-  background-color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.88);
 }
 
 /* Bottom Nav Variants */
 html[data-ui-style="glass"] .il-bottom-nav,
 html:not([data-ui-style="solid"]) .il-bottom-nav {
-  background-color: rgba(255, 255, 255, 0.68);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 12px 36px -8px rgba(31, 41, 51, 0.16);
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(40px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 12px 38px rgba(20, 26, 33, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
 }
 
 html[data-ui-style="solid"] .il-bottom-nav {
@@ -136,6 +221,19 @@ html[data-ui-style="solid"] .il-bottom-nav {
   box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.05);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* Active Bottom Nav Glowing Pill */
+html[data-ui-style="glass"] .il-active-tab-pill,
+html:not([data-ui-style="solid"]) .il-active-tab-pill {
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow:
+    0 4px 14px rgba(47, 157, 142, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-ui-style="solid"] .il-active-tab-pill {
+  background-color: rgba(47, 157, 142, 0.12);
 }
 
 /* Guarantee zero backdrop-blur anywhere when Solid UI is active */
