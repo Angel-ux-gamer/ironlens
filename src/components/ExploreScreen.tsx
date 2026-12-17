@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowLeftRight,
+  ChevronDown,
   Clock,
   Dumbbell,
   Flame,
@@ -454,7 +455,7 @@ export function ExploreScreen({
 
       {/* Muscle Group & Equipment Selectors */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div>
+        <div className="il-card relative rounded-full">
           <label htmlFor="explore-muscle-filter" className="sr-only">
             Muscle Group
           </label>
@@ -465,7 +466,7 @@ export function ExploreScreen({
               setMuscleFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="il-input min-h-[44px] w-full px-3 text-xs font-extrabold text-[#1F2933]"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#1F2933] focus:outline-none"
           >
             <option value="all">All Muscle Groups</option>
             {muscleOptions.map((m) => (
@@ -474,9 +475,13 @@ export function ExploreScreen({
               </option>
             ))}
           </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52606D]"
+            strokeWidth={2.3}
+          />
         </div>
 
-        <div>
+        <div className="il-card relative rounded-full">
           <label htmlFor="explore-equipment-filter" className="sr-only">
             Equipment
           </label>
@@ -487,7 +492,7 @@ export function ExploreScreen({
               setEquipmentFilter(e.target.value);
               setVisibleCount(24);
             }}
-            className="il-input min-h-[44px] w-full px-3 text-xs font-extrabold text-[#1F2933]"
+            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-extrabold text-[#1F2933] focus:outline-none"
           >
             <option value="all">All Equipment</option>
             {equipmentOptions.map((eq) => (
@@ -496,6 +501,10 @@ export function ExploreScreen({
               </option>
             ))}
           </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52606D]"
+            strokeWidth={2.3}
+          />
         </div>
       </div>
 
@@ -509,7 +518,7 @@ export function ExploreScreen({
             </span>
           </div>
 
-          <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scroll-pl-4 no-scrollbar">
             {filteredGuidedWorkouts.map((workout) => (
               <button
                 key={workout.id}
@@ -518,7 +527,7 @@ export function ExploreScreen({
                   setSelectedWorkout(workout);
                   setActiveWorkoutExerciseIdx(0);
                 }}
-                className="il-card group w-64 shrink-0 overflow-hidden text-left transition active:scale-98"
+                className="il-card group min-w-[230px] w-[230px] shrink-0 snap-start overflow-hidden text-left transition active:scale-98"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden">
                   <Image
@@ -597,7 +606,7 @@ export function ExploreScreen({
                     <button
                       type="button"
                       onClick={() => setDetailExercise(ex)}
-                      className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-1"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white"
                     >
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -605,7 +614,7 @@ export function ExploreScreen({
                           src={thumb}
                           alt={ex.name}
                           loading="lazy"
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-contain p-1"
                         />
                       ) : (
                         <Dumbbell className="h-6 w-6 text-[#2F9D8E]" />

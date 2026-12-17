@@ -411,7 +411,7 @@ function IronLensShell() {
   };
 
   return (
-    <div className="min-h-dvh pb-28">
+    <div className="min-h-dvh pb-32">
       <PwaRegister />
 
       <main className="mx-auto w-full max-w-md px-4 pt-3">

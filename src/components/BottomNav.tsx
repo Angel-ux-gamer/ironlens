@@ -55,16 +55,16 @@ export function BottomNav({ activeTab, profilesSubTab, onSelectTab }: BottomNavP
             type="button"
             onClick={() => onSelectTab('scan')}
             aria-label="AI Camera Scanner"
-            className={`-mt-7 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg transition active:scale-95 ${
+            className={`-mt-7 flex h-14 w-14 items-center justify-center rounded-full text-white ring-4 ring-white/80 transition active:scale-95 ${
               activeTab === 'scan'
-                ? 'bg-[#258578] ring-4 ring-[#2F9D8E]/30'
-                : 'bg-[#2F9D8E] hover:bg-[#258578]'
+                ? 'bg-[#258578] shadow-[0_8px_22px_rgba(47,157,142,0.45)]'
+                : 'bg-[#2F9D8E] shadow-lg hover:bg-[#258578]'
             }`}
           >
             <Camera className="h-6 w-6" strokeWidth={2.4} />
           </button>
           <span
-            className={`mt-1 text-[10px] font-extrabold ${
+            className={`mt-1.5 text-[10px] font-extrabold ${
               activeTab === 'scan' ? 'text-[#2F9D8E]' : 'text-[#52606D]'
             }`}
           >

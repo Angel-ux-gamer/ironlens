@@ -131,14 +131,14 @@ export function AlternativesSheet({
                     <button
                       type="button"
                       onClick={() => onSelectExercise?.(alt)}
-                      className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-1"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white"
                     >
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={thumb}
                           alt={alt.name}
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-contain p-1"
                         />
                       ) : (
                         <Dumbbell className="h-6 w-6 text-[#2F9D8E]" />
