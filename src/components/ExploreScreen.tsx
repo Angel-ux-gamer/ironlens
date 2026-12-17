@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -16,6 +15,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  EXERCISE_IMAGE_FALLBACK_PREFIX,
+  EXERCISE_IMAGE_PREFIX,
   buildExerciseImageUrl,
   formatLabel,
   getCachedExerciseById,
@@ -33,6 +34,44 @@ interface ExploreScreenProps {
   dbError: string | null;
   onStartWorkout: (workout: CatalogWorkout) => void;
   onAddExerciseToProfile: (draft: ExerciseDraft) => void;
+}
+
+function WorkoutCoverImage({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+}) {
+  const [stage, setStage] = useState<'primary' | 'fallback' | 'failed'>('primary');
+
+  if (stage === 'failed') {
+    return null;
+  }
+
+  const resolvedSrc =
+    stage === 'fallback' && src.startsWith(EXERCISE_IMAGE_PREFIX)
+      ? src.replace(EXERCISE_IMAGE_PREFIX, EXERCISE_IMAGE_FALLBACK_PREFIX)
+      : src;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      loading="lazy"
+      onError={() => {
+        if (stage === 'primary' && src.startsWith(EXERCISE_IMAGE_PREFIX)) {
+          setStage('fallback');
+        } else {
+          setStage('failed');
+        }
+      }}
+      className={className}
+    />
+  );
 }
 
 export function ExploreScreen({
@@ -191,15 +230,14 @@ export function ExploreScreen({
 
         {/* Hero Image + Stats Row */}
         <div className="il-card overflow-hidden">
-          <div className="relative aspect-[16/9] w-full overflow-hidden">
-            <Image
+          <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-[#2F9D8E] to-[#1A5C53]">
+            <WorkoutCoverImage
+              key={selectedWorkout.coverImage}
               src={selectedWorkout.coverImage}
               alt={selectedWorkout.title}
-              fill
-              unoptimized
-              className="object-cover"
+              className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 text-white">
               <span className="inline-block rounded-full bg-[#2F9D8E] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
                 {selectedWorkout.category}
@@ -518,7 +556,7 @@ export function ExploreScreen({
             </span>
           </div>
 
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scroll-pl-4 no-scrollbar">
+          <div className="flex gap-3 overflow-x-auto pb-2 pr-4 -mx-4 px-4 snap-x snap-mandatory no-scrollbar">
             {filteredGuidedWorkouts.map((workout) => (
               <button
                 key={workout.id}
@@ -527,26 +565,25 @@ export function ExploreScreen({
                   setSelectedWorkout(workout);
                   setActiveWorkoutExerciseIdx(0);
                 }}
-                className="il-card group min-w-[230px] w-[230px] shrink-0 snap-start overflow-hidden text-left transition active:scale-98"
+                className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-3xl border border-black/5 bg-white text-left shadow-sm transition active:scale-98"
               >
-                <div className="relative aspect-[16/9] w-full overflow-hidden">
-                  <Image
+                <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-[#2F9D8E] to-[#1A5C53]">
+                  <WorkoutCoverImage
                     src={workout.coverImage}
                     alt={workout.title}
-                    fill
-                    unoptimized
-                    className="object-cover transition duration-300 group-hover:scale-103"
+                    className="h-32 w-full object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-md">
                     {workout.category}
                   </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#F39C6B] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                    {workout.calories} kcal
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white backdrop-blur-md">
+                    {workout.calories} kcal · {workout.durationMinutes}m
                   </span>
                 </div>
                 <div className="p-3.5">
                   <h3 className="truncate text-sm font-extrabold text-[#1F2933]">{workout.title}</h3>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-[#52606D]">
+                  <p className="mt-1 truncate text-[11px] font-medium text-[#52606D]">
                     {workout.durationMinutes} min · {workout.equipment}
                   </p>
                 </div>

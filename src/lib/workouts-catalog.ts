@@ -18,7 +18,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 320,
     level: 'Intermediate',
     equipment: 'Barbell, Dumbbells & Cable',
-    coverImage: '/workouts/chest-push.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg',
     exercises: [
       {
         exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
@@ -68,7 +69,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 340,
     level: 'Intermediate',
     equipment: 'Cable, Body Only & Dumbbell',
-    coverImage: '/workouts/back-pull.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg',
     exercises: [
       {
         exerciseId: 'Close-Grip_Front_Lat_Pulldown',
@@ -118,7 +120,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 410,
     level: 'Intermediate',
     equipment: 'Barbell & Dumbbell',
-    coverImage: '/workouts/legs-drive.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg',
     exercises: [
       {
         exerciseId: 'Barbell_Full_Squat',
@@ -168,7 +171,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 360,
     level: 'Beginner',
     equipment: 'Machine, Body Only & Jump Rope',
-    coverImage: '/workouts/cardio-ride.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Jumping/0.jpg',
     exercises: [
       {
         exerciseId: 'Bicycling_Stationary',
@@ -218,7 +222,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 95,
     level: 'Beginner',
     equipment: 'Body Only & Foam Roll',
-    coverImage: '/workouts/core-flow.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/90_90_Hamstring/0.jpg',
     exercises: [
       {
         exerciseId: '90_90_Hamstring',
@@ -268,7 +273,8 @@ export const WORKOUT_CATALOG: CatalogWorkout[] = [
     calories: 250,
     level: 'Beginner',
     equipment: 'Dumbbells & Cable',
-    coverImage: '/workouts/shoulders-lab.svg',
+    coverImage:
+      'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/0.jpg',
     exercises: [
       {
         exerciseId: 'Side_Lateral_Raise',
