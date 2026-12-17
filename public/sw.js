@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ironlens-v1';
+const CACHE_NAME = 'ironlens-v2';
 const APP_SHELL = [
   '/',
   '/manifest.json',
+  '/data/exercises.json',
   '/icon.svg',
   '/icon-192.png',
   '/icon-512.png',

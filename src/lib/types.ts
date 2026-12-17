@@ -4,29 +4,55 @@ export type WorkoutCategory =
   | 'All'
   | 'Strength'
   | 'Cardio'
-  | 'HIIT'
-  | 'Chest'
-  | 'Back'
-  | 'Legs'
-  | 'Shoulders'
-  | 'Arms'
-  | 'Core';
+  | 'Stretching'
+  | 'Plyometrics'
+  | 'Powerlifting'
+  | 'Strongman'
+  | 'Olympic Weightlifting';
+
+export interface ExerciseDbRaw {
+  id: string;
+  name: string;
+  force?: string | null;
+  level?: string | null;
+  mechanic?: string | null;
+  equipment?: string | null;
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
+  instructions?: string[];
+  category?: string | null;
+  images?: string[];
+}
+
+export interface ExerciseDbItem {
+  id: string;
+  name: string;
+  category: string;
+  level: string;
+  equipment: string;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  instructions: string[];
+  images: string[];
+  imageUrls: string[];
+}
 
 export interface CatalogExercise {
+  exerciseId: string;
   name: string;
   sets: number;
   reps: string;
   restNotes: string;
   equipment: string;
-  muscleGroup: Exclude<WorkoutCategory, 'All'>;
+  muscleGroup: string;
 }
 
 export interface CatalogWorkout {
   id: string;
   title: string;
   subtitle: string;
-  category: Exclude<WorkoutCategory, 'All'>;
-  tags: Exclude<WorkoutCategory, 'All'>[];
+  category: 'Strength' | 'Cardio' | 'Stretching' | 'HIIT';
+  tags: string[];
   durationMinutes: number;
   calories: number;
   level: 'Beginner' | 'Intermediate' | 'Advanced';

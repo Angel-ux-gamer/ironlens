@@ -20,16 +20,18 @@ import {
   UserCheck,
 } from 'lucide-react';
 import type {
+  ExerciseDbItem,
   UserPreferences,
   WorkoutLog,
   WorkoutProfile,
   WorkoutProfileExercise,
 } from '@/lib/types';
-import { WORKOUT_CATALOG } from '@/lib/workouts-catalog';
+import { formatLabel } from '@/lib/exercise-db';
 import { useUiStyle } from '@/lib/ui-style';
 import { SupabaseAuthCard } from './SupabaseAuthCard';
 
 interface ProfilesScreenProps {
+  exercisesDb: ExerciseDbItem[];
   subTab: 'routines' | 'settings';
   onChangeSubTab: (next: 'routines' | 'settings') => void;
   isAuthenticated: boolean;
@@ -83,14 +85,8 @@ interface ProfilesScreenProps {
 
 const PROFILE_COLORS = ['#2F9D8E', '#F39C6B', '#1F2933', '#3E5C76'];
 
-const LIBRARY_EXERCISE_SUGGESTIONS = WORKOUT_CATALOG.flatMap((w) =>
-  w.exercises.map((ex) => ({
-    ...ex,
-    workoutTitle: w.title,
-  }))
-);
-
 export function ProfilesScreen({
+  exercisesDb,
   subTab,
   onChangeSubTab,
   isAuthenticated,
@@ -136,7 +132,20 @@ export function ProfilesScreen({
   const [exNotes, setExNotes] = useState('');
   const [exSource, setExSource] = useState<'library' | 'custom'>('custom');
   const [showLibraryPicker, setShowLibraryPicker] = useState(false);
+  const [librarySearch, setLibrarySearch] = useState('');
   const [isSavingExercise, setIsSavingExercise] = useState(false);
+
+  const filteredLibraryItems = exercisesDb
+    .filter((item) => {
+      const q = librarySearch.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.equipment.toLowerCase().includes(q) ||
+        item.primaryMuscles.some((m) => m.includes(q))
+      );
+    })
+    .slice(0, 30);
 
   // Goals state in Settings
   const [calGoal, setCalGoal] = useState(preferences.dailyCalorieGoal);
@@ -880,32 +889,42 @@ export function ProfilesScreen({
             </div>
 
             {showLibraryPicker && !editingExercise ? (
-              <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pr-1">
-                {LIBRARY_EXERCISE_SUGGESTIONS.map((item, idx) => (
-                  <button
-                    key={`${item.name}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      setExName(item.name);
-                      setExCategory(item.muscleGroup);
-                      setExEquipment(item.equipment);
-                      setExSets(item.sets);
-                      setExReps(item.reps);
-                      setExNotes(item.restNotes);
-                      setExSource('library');
-                      setShowLibraryPicker(false);
-                    }}
-                    className="il-card-subtle flex w-full items-center justify-between p-3 text-left hover:bg-white"
-                  >
-                    <div>
-                      <p className="text-sm font-extrabold text-[#1F2933]">{item.name}</p>
-                      <p className="text-[11px] font-semibold text-[#52606D]">
-                        {item.muscleGroup} · {item.equipment} · {item.sets}×{item.reps}
-                      </p>
-                    </div>
-                    <Plus className="h-4 w-4 text-[#2F9D8E]" />
-                  </button>
-                ))}
+              <div className="mt-4 space-y-2.5">
+                <input
+                  type="search"
+                  value={librarySearch}
+                  onChange={(e) => setLibrarySearch(e.target.value)}
+                  placeholder="Search 887+ exercises by name, muscle, equipment..."
+                  className="il-input min-h-[44px] w-full px-3.5 text-xs font-semibold text-[#1F2933]"
+                />
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {filteredLibraryItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setExName(item.name);
+                        setExCategory(formatLabel(item.primaryMuscles[0] || item.category));
+                        setExEquipment(formatLabel(item.equipment));
+                        setExSets(item.category === 'cardio' ? 1 : 3);
+                        setExReps(item.category === 'cardio' ? '15 min' : '10-12');
+                        setExNotes('60s rest · controlled tempo');
+                        setExSource('library');
+                        setShowLibraryPicker(false);
+                      }}
+                      className="il-card-subtle flex w-full items-center justify-between p-3 text-left hover:bg-white"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="truncate text-sm font-extrabold text-[#1F2933]">{item.name}</p>
+                        <p className="text-[11px] font-semibold text-[#52606D]">
+                          {formatLabel(item.primaryMuscles[0] || item.category)} ·{' '}
+                          {formatLabel(item.equipment)}
+                        </p>
+                      </div>
+                      <Plus className="h-4 w-4 shrink-0 text-[#2F9D8E]" />
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSaveExercise} className="mt-4 space-y-3.5">

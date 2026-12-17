@@ -16,9 +16,11 @@ import {
   updateWorkoutProfile,
   upsertUserPreferences,
 } from '@/lib/supabase-data';
+import { loadExerciseDatabase } from '@/lib/exercise-db';
 import type {
   AppTab,
   CatalogWorkout,
+  ExerciseDbItem,
   UserPreferences,
   WorkoutLog,
   WorkoutProfile,
@@ -51,6 +53,9 @@ function IronLensShell() {
 
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const [exercisesDb, setExercisesDb] = useState<ExerciseDbItem[]>([]);
+  const [isLoadingDb, setIsLoadingDb] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<WorkoutProfile[]>([]);
   const [logs, setLogs] = useState<WorkoutLog[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
@@ -69,6 +74,26 @@ function IronLensShell() {
     const timer = window.setTimeout(() => setToastMessage(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
+
+  // Load free-exercise-db dataset once per session
+  useEffect(() => {
+    let active = true;
+    loadExerciseDatabase()
+      .then((list) => {
+        if (active) setExercisesDb(list);
+      })
+      .catch((err) => {
+        if (active) {
+          setDbError(err instanceof Error ? err.message : 'Unable to load exercise database.');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingDb(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Support PWA manifest shortcut deep links (?tab=scan | ?tab=explore | ?tab=profiles)
   useEffect(() => {
@@ -406,6 +431,9 @@ function IronLensShell() {
 
         {activeTab === 'explore' && (
           <ExploreScreen
+            exercisesDb={exercisesDb}
+            isLoadingDb={isLoadingDb}
+            dbError={dbError}
             onStartWorkout={startCatalogWorkout}
             onAddExerciseToProfile={(draft) => setExerciseDraft(draft)}
           />
@@ -417,6 +445,7 @@ function IronLensShell() {
 
         {activeTab === 'profiles' && (
           <ProfilesScreen
+            exercisesDb={exercisesDb}
             subTab={profilesSubTab}
             onChangeSubTab={setProfilesSubTab}
             isAuthenticated={Boolean(user)}
