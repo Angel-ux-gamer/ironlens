@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -85,7 +85,32 @@ export function ExploreScreen({
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [muscleFilter, setMuscleFilter] = useState<string>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('all');
+  const [openDropdown, setOpenDropdown] = useState<'muscle' | 'equipment' | null>(null);
+  const dropdownContainerRef = useRef<HTMLDivElement>(null);
   const [visibleCount, setVisibleCount] = useState(24);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenDropdown(null);
+      }
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openDropdown]);
 
   const [selectedWorkout, setSelectedWorkout] = useState<CatalogWorkout | null>(null);
   const [activeWorkoutExerciseIdx, setActiveWorkoutExerciseIdx] = useState(0);
@@ -249,31 +274,31 @@ export function ExploreScreen({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-white/10 p-4 text-center">
-            <div>
+          <div className="grid grid-cols-3 divide-x divide-white/10 px-2 py-4 text-center">
+            <div className="px-1.5">
               <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
-                <Clock className="h-3.5 w-3.5 text-teal-300" />
+                <Clock className="h-3.5 w-3.5 shrink-0 text-teal-300" />
                 Duration
               </p>
-              <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#F8FAFC]">
+              <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#F8FAFC]">
                 {selectedWorkout.durationMinutes} min
               </p>
             </div>
-            <div>
+            <div className="px-1.5">
               <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
-                <Flame className="h-3.5 w-3.5 text-[#F39C6B]" />
+                <Flame className="h-3.5 w-3.5 shrink-0 text-[#F39C6B]" />
                 Calories
               </p>
-              <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#F39C6B]">
+              <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#F39C6B]">
                 {selectedWorkout.calories} kcal
               </p>
             </div>
-            <div>
+            <div className="px-1.5">
               <p className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#64748B]">
-                <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-300" />
                 Level
               </p>
-              <p className="mt-0.5 text-base font-extrabold text-[#F8FAFC]">
+              <p className="mt-0.5 truncate text-sm font-extrabold text-[#F8FAFC]">
                 {selectedWorkout.level}
               </p>
             </div>
@@ -488,58 +513,144 @@ export function ExploreScreen({
         })}
       </div>
 
-      {/* Muscle Group & Equipment Selectors */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="il-pill relative rounded-full">
-          <label htmlFor="explore-muscle-filter" className="sr-only">
-            Muscle Group
-          </label>
-          <select
-            id="explore-muscle-filter"
-            value={muscleFilter}
-            onChange={(e) => {
-              setMuscleFilter(e.target.value);
-              setVisibleCount(24);
-            }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-bold text-[#F8FAFC] focus:outline-none"
+      {/* Muscle Group & Equipment Custom Frosted Dropdowns */}
+      <div ref={dropdownContainerRef} className="relative z-20 grid grid-cols-2 gap-2.5">
+        {/* Muscle Group Dropdown */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === 'muscle'}
+            onClick={() =>
+              setOpenDropdown((prev) => (prev === 'muscle' ? null : 'muscle'))
+            }
+            className="il-pill flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full pl-4 pr-3.5 text-left text-xs font-bold text-[#F8FAFC]"
           >
-            <option value="all">All Muscle Groups</option>
-            {muscleOptions.map((m) => (
-              <option key={m} value={m}>
-                {formatLabel(m)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-            strokeWidth={2.3}
-          />
+            <span className="truncate">
+              {muscleFilter === 'all' ? 'All Muscle Groups' : formatLabel(muscleFilter)}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-[#94A3B8] transition-transform ${
+                openDropdown === 'muscle' ? 'rotate-180' : ''
+              }`}
+              strokeWidth={2.3}
+            />
+          </button>
+
+          {openDropdown === 'muscle' && (
+            <div
+              role="listbox"
+              aria-label="Muscle Group"
+              className="il-modal-surface absolute left-0 right-0 top-full z-30 mt-1.5 max-h-60 overflow-y-auto p-1.5"
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected={muscleFilter === 'all'}
+                onClick={() => {
+                  setMuscleFilter('all');
+                  setVisibleCount(24);
+                  setOpenDropdown(null);
+                }}
+                className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
+                  muscleFilter === 'all'
+                    ? 'bg-white/15 text-white'
+                    : 'text-[#94A3B8] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                All Muscle Groups
+              </button>
+              {muscleOptions.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="option"
+                  aria-selected={muscleFilter === m}
+                  onClick={() => {
+                    setMuscleFilter(m);
+                    setVisibleCount(24);
+                    setOpenDropdown(null);
+                  }}
+                  className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
+                    muscleFilter === m
+                      ? 'bg-white/15 text-white'
+                      : 'text-[#94A3B8] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {formatLabel(m)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="il-pill relative rounded-full">
-          <label htmlFor="explore-equipment-filter" className="sr-only">
-            Equipment
-          </label>
-          <select
-            id="explore-equipment-filter"
-            value={equipmentFilter}
-            onChange={(e) => {
-              setEquipmentFilter(e.target.value);
-              setVisibleCount(24);
-            }}
-            className="min-h-[44px] w-full appearance-none rounded-full bg-transparent pl-4 pr-9 text-xs font-bold text-[#F8FAFC] focus:outline-none"
+        {/* Equipment Dropdown */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === 'equipment'}
+            onClick={() =>
+              setOpenDropdown((prev) => (prev === 'equipment' ? null : 'equipment'))
+            }
+            className="il-pill flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full pl-4 pr-3.5 text-left text-xs font-bold text-[#F8FAFC]"
           >
-            <option value="all">All Equipment</option>
-            {equipmentOptions.map((eq) => (
-              <option key={eq} value={eq}>
-                {formatLabel(eq)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-            strokeWidth={2.3}
-          />
+            <span className="truncate">
+              {equipmentFilter === 'all' ? 'All Equipment' : formatLabel(equipmentFilter)}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-[#94A3B8] transition-transform ${
+                openDropdown === 'equipment' ? 'rotate-180' : ''
+              }`}
+              strokeWidth={2.3}
+            />
+          </button>
+
+          {openDropdown === 'equipment' && (
+            <div
+              role="listbox"
+              aria-label="Equipment"
+              className="il-modal-surface absolute left-0 right-0 top-full z-30 mt-1.5 max-h-60 overflow-y-auto p-1.5"
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected={equipmentFilter === 'all'}
+                onClick={() => {
+                  setEquipmentFilter('all');
+                  setVisibleCount(24);
+                  setOpenDropdown(null);
+                }}
+                className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
+                  equipmentFilter === 'all'
+                    ? 'bg-white/15 text-white'
+                    : 'text-[#94A3B8] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                All Equipment
+              </button>
+              {equipmentOptions.map((eq) => (
+                <button
+                  key={eq}
+                  type="button"
+                  role="option"
+                  aria-selected={equipmentFilter === eq}
+                  onClick={() => {
+                    setEquipmentFilter(eq);
+                    setVisibleCount(24);
+                    setOpenDropdown(null);
+                  }}
+                  className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
+                    equipmentFilter === eq
+                      ? 'bg-white/15 text-white'
+                      : 'text-[#94A3B8] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {formatLabel(eq)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

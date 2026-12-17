@@ -242,7 +242,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             disabled={isScanning}
@@ -255,9 +255,9 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
               }
               cameraInputRef.current?.click();
             }}
-            className="il-btn-primary flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm active:scale-98 disabled:opacity-60"
+            className="il-btn-primary flex min-h-[48px] items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs active:scale-98 disabled:opacity-60"
           >
-            <Camera className="h-5 w-5" />
+            <Camera className="h-4 w-4 shrink-0" />
             <span>Open Camera</span>
           </button>
 
@@ -273,9 +273,9 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
               }
               uploadInputRef.current?.click();
             }}
-            className="il-btn-teal flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm font-bold active:scale-98 disabled:opacity-60"
+            className="il-btn-teal flex min-h-[48px] items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-bold active:scale-98 disabled:opacity-60"
           >
-            <ImagePlus className="h-5 w-5" />
+            <ImagePlus className="h-4 w-4 shrink-0" />
             <span>Upload Photo</span>
           </button>
         </div>

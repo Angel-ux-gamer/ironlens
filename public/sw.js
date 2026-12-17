@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironlens-v2';
+const CACHE_NAME = 'ironlens-v3';
 const APP_SHELL = [
   '/',
   '/manifest.json',

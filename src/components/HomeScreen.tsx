@@ -112,7 +112,7 @@ export function HomeScreen({
   const maxWeeklyMinutes = Math.max(45, ...weeklyDays.map((d) => d.minutes));
   const selectedDay = weeklyDays[selectedDayIdx] ?? weeklyDays[6];
 
-  const radius = 44;
+  const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - todayStats.completionPct / 100);
   const firstName = userName?.trim().split(' ')[0] || null;
@@ -200,9 +200,9 @@ export function HomeScreen({
       </section>
 
       {/* Today's Progress Card */}
-      <section aria-label="Today's Progress" className="glass-card p-5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex-1">
+      <section aria-label="Today's Progress" className="glass-card p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8]">
                 Today&apos;s Progress
@@ -214,22 +214,22 @@ export function HomeScreen({
               )}
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#64748B]">Sessions</p>
-                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F8FAFC]">
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              <div className="il-card-subtle px-2 py-2.5 text-center">
+                <p className="truncate text-[10px] font-semibold text-[#64748B]">Sessions</p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#F8FAFC]">
                   {todayStats.workoutsCount}
                 </p>
               </div>
-              <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#64748B]">Minutes</p>
-                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-teal-300">
+              <div className="il-card-subtle px-2 py-2.5 text-center">
+                <p className="truncate text-[10px] font-semibold text-[#64748B]">Minutes</p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-teal-300">
                   {todayStats.minutes}
                 </p>
               </div>
-              <div className="il-card-subtle p-2.5">
-                <p className="text-[11px] font-semibold text-[#64748B]">Calories</p>
-                <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F39C6B]">
+              <div className="il-card-subtle px-2 py-2.5 text-center">
+                <p className="truncate text-[10px] font-semibold text-[#64748B]">Calories</p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#F39C6B]">
                   {todayStats.calories}
                 </p>
               </div>
@@ -244,23 +244,23 @@ export function HomeScreen({
           </div>
 
           {/* Teal Circular Completion Ring */}
-          <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
-            <svg className="h-28 w-28 -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
+          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
               <circle
-                cx="54"
-                cy="54"
+                cx="48"
+                cy="48"
                 r={radius}
                 fill="none"
                 stroke="rgba(255, 255, 255, 0.1)"
-                strokeWidth="10"
+                strokeWidth="9"
               />
               <circle
-                cx="54"
-                cy="54"
+                cx="48"
+                cy="48"
                 r={radius}
                 fill="none"
                 stroke="#2DD4BF"
-                strokeWidth="10"
+                strokeWidth="9"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
@@ -268,10 +268,10 @@ export function HomeScreen({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-extrabold tabular-nums text-[#F8FAFC]">
+              <span className="text-lg font-extrabold tabular-nums text-[#F8FAFC]">
                 {todayStats.completionPct}%
               </span>
-              <span className="text-[10px] font-bold text-[#94A3B8]">Daily Goal</span>
+              <span className="text-[9px] font-bold text-[#94A3B8]">Daily Goal</span>
             </div>
           </div>
         </div>

@@ -228,6 +228,17 @@ select option {
   color: #F8FAFC;
 }
 
+select.il-select-clean {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+
+select.il-select-clean::-ms-expand {
+  display: none;
+}
+
 /* Segmented Controls matching Bottom Dock */
 .il-segmented-track {
   border-radius: 9999px;

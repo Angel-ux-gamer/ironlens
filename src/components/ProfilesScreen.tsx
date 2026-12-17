@@ -122,6 +122,81 @@ const GLASS_TINT_SWATCHES: {
   },
 ];
 
+function DailyGoalsForm({
+  initialCalorieGoal,
+  initialMinutesGoal,
+  uiStyle,
+  onUpdatePreferences,
+}: {
+  initialCalorieGoal: number;
+  initialMinutesGoal: number;
+  uiStyle: 'glass' | 'solid';
+  onUpdatePreferences: (patch: Partial<Omit<UserPreferences, 'userId'>>) => Promise<void>;
+}) {
+  const [calGoal, setCalGoal] = useState(initialCalorieGoal);
+  const [minGoal, setMinGoal] = useState(initialMinutesGoal);
+  const [isSaving, setIsSaving] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setFeedback(null);
+    try {
+      await onUpdatePreferences({
+        dailyCalorieGoal: Math.max(100, calGoal || 450),
+        dailyMinutesGoal: Math.max(15, minGoal || 45),
+        uiStyle,
+      });
+      setFeedback('Goals synced to your Supabase account.');
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Unable to save goals right now.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-5 space-y-3 border-t border-white/10 pt-4">
+      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+        Daily Progress Targets
+      </h3>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="mb-1 block text-xs font-bold text-[#94A3B8]">Active Minutes</label>
+          <input
+            type="number"
+            min={15}
+            max={300}
+            value={minGoal}
+            onChange={(e) => setMinGoal(Number(e.target.value) || 45)}
+            className="il-input min-h-[44px] w-full px-3 text-sm font-extrabold tabular-nums text-teal-300"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-bold text-[#94A3B8]">Calories (kcal)</label>
+          <input
+            type="number"
+            min={100}
+            max={3000}
+            value={calGoal}
+            onChange={(e) => setCalGoal(Number(e.target.value) || 450)}
+            className="il-input min-h-[44px] w-full px-3 text-sm font-extrabold tabular-nums text-[#F39C6B]"
+          />
+        </div>
+      </div>
+      {feedback && <p className="text-xs font-bold text-teal-300">{feedback}</p>}
+      <button
+        type="submit"
+        disabled={isSaving}
+        className="il-btn-primary flex min-h-[46px] w-full items-center justify-center text-xs"
+      >
+        {isSaving ? 'Saving Goals...' : 'Save Daily Goals'}
+      </button>
+    </form>
+  );
+}
+
 export function ProfilesScreen({
   exercisesDb,
   subTab,
@@ -166,6 +241,7 @@ export function ProfilesScreen({
   const [profileColor, setProfileColor] = useState(PROFILE_COLORS[0]);
   const [estimatedMin, setEstimatedMin] = useState(35);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileFormError, setProfileFormError] = useState<string | null>(null);
 
   const [exerciseTargetProfileId, setExerciseTargetProfileId] = useState<string | null>(null);
   const [editingExercise, setEditingExercise] = useState<WorkoutProfileExercise | null>(null);
@@ -179,6 +255,7 @@ export function ProfilesScreen({
   const [showLibraryPicker, setShowLibraryPicker] = useState(false);
   const [librarySearch, setLibrarySearch] = useState('');
   const [isSavingExercise, setIsSavingExercise] = useState(false);
+  const [exerciseFormError, setExerciseFormError] = useState<string | null>(null);
 
   const filteredLibraryItems = exercisesDb
     .filter((item) => {
@@ -192,11 +269,6 @@ export function ProfilesScreen({
     })
     .slice(0, 30);
 
-  const [calGoal, setCalGoal] = useState(preferences.dailyCalorieGoal);
-  const [minGoal, setMinGoal] = useState(preferences.dailyMinutesGoal);
-  const [isSavingPrefs, setIsSavingPrefs] = useState(false);
-  const [prefsFeedback, setPrefsFeedback] = useState<string | null>(null);
-
   const openNewProfileModal = () => {
     if (!canCreateRoutine(profiles.length)) {
       openPaywall(
@@ -204,6 +276,7 @@ export function ProfilesScreen({
       );
       return;
     }
+    setProfileFormError(null);
     setEditingProfile(null);
     setProfileName('');
     setFocusArea('Strength');
@@ -214,6 +287,7 @@ export function ProfilesScreen({
   };
 
   const openEditProfileModal = (profile: WorkoutProfile) => {
+    setProfileFormError(null);
     setEditingProfile(profile);
     setProfileName(profile.name);
     setFocusArea(profile.focusArea);
@@ -226,6 +300,7 @@ export function ProfilesScreen({
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileName.trim()) return;
+    setProfileFormError(null);
     setIsSavingProfile(true);
     try {
       if (editingProfile) {
@@ -247,12 +322,15 @@ export function ProfilesScreen({
         });
       }
       setShowProfileForm(false);
+    } catch (err) {
+      setProfileFormError(err instanceof Error ? err.message : 'Unable to save workout profile.');
     } finally {
       setIsSavingProfile(false);
     }
   };
 
   const openAddExerciseModal = (profileId: string) => {
+    setExerciseFormError(null);
     setExerciseTargetProfileId(profileId);
     setEditingExercise(null);
     setExName('');
@@ -266,6 +344,7 @@ export function ProfilesScreen({
   };
 
   const openEditExerciseModal = (exercise: WorkoutProfileExercise) => {
+    setExerciseFormError(null);
     setExerciseTargetProfileId(exercise.profileId);
     setEditingExercise(exercise);
     setExName(exercise.exerciseName);
@@ -280,6 +359,7 @@ export function ProfilesScreen({
   const handleSaveExercise = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!exName.trim() || !exerciseTargetProfileId) return;
+    setExerciseFormError(null);
     setIsSavingExercise(true);
     try {
       if (editingExercise) {
@@ -305,24 +385,10 @@ export function ProfilesScreen({
       }
       setExerciseTargetProfileId(null);
       setEditingExercise(null);
+    } catch (err) {
+      setExerciseFormError(err instanceof Error ? err.message : 'Unable to save exercise.');
     } finally {
       setIsSavingExercise(false);
-    }
-  };
-
-  const handleSavePreferences = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSavingPrefs(true);
-    setPrefsFeedback(null);
-    try {
-      await onUpdatePreferences({
-        dailyCalorieGoal: Math.max(100, calGoal || 450),
-        dailyMinutesGoal: Math.max(15, minGoal || 45),
-        uiStyle,
-      });
-      setPrefsFeedback('Goals synced to your Supabase account.');
-    } finally {
-      setIsSavingPrefs(false);
     }
   };
 
@@ -526,50 +592,13 @@ export function ProfilesScreen({
                 </button>
               </div>
 
-              {/* Daily Goals Form */}
-              <form onSubmit={handleSavePreferences} className="mt-5 space-y-3 border-t border-white/10 pt-4">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
-                  Daily Progress Targets
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
-                      Active Minutes
-                    </label>
-                    <input
-                      type="number"
-                      min={15}
-                      max={300}
-                      value={minGoal}
-                      onChange={(e) => setMinGoal(Number(e.target.value) || 45)}
-                      className="il-input min-h-[44px] w-full px-3 text-sm font-extrabold tabular-nums text-teal-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
-                      Calories (kcal)
-                    </label>
-                    <input
-                      type="number"
-                      min={100}
-                      max={3000}
-                      value={calGoal}
-                      onChange={(e) => setCalGoal(Number(e.target.value) || 450)}
-                      className="il-input min-h-[44px] w-full px-3 text-sm font-extrabold tabular-nums text-[#F39C6B]"
-                    />
-                  </div>
-                </div>
-                {prefsFeedback && (
-                  <p className="text-xs font-bold text-teal-300">{prefsFeedback}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={isSavingPrefs}
-                  className="il-btn-primary flex min-h-[46px] w-full items-center justify-center text-xs"
-                >
-                  {isSavingPrefs ? 'Saving Goals...' : 'Save Daily Goals'}
-                </button>
-              </form>
+              <DailyGoalsForm
+                key={`${preferences.userId}-${preferences.dailyCalorieGoal}-${preferences.dailyMinutesGoal}`}
+                initialCalorieGoal={preferences.dailyCalorieGoal}
+                initialMinutesGoal={preferences.dailyMinutesGoal}
+                uiStyle={uiStyle}
+                onUpdatePreferences={onUpdatePreferences}
+              />
             </section>
           ) : (
             <SupabaseAuthCard
@@ -883,6 +912,11 @@ export function ProfilesScreen({
             <h2 className="text-lg font-extrabold text-[#F8FAFC]">
               {editingProfile ? 'Edit Workout Profile' : 'Create Workout Profile'}
             </h2>
+            {profileFormError && (
+              <div className="mt-3 rounded-xl border border-red-400/35 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200">
+                {profileFormError}
+              </div>
+            )}
             <form onSubmit={handleSaveProfile} className="mt-4 space-y-3.5">
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
@@ -1015,6 +1049,11 @@ export function ProfilesScreen({
                 </button>
               )}
             </div>
+            {exerciseFormError && (
+              <div className="mt-3 rounded-xl border border-red-400/35 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200">
+                {exerciseFormError}
+              </div>
+            )}
 
             {showLibraryPicker && !editingExercise ? (
               <div className="mt-4 space-y-2.5">

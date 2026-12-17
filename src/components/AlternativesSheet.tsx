@@ -61,7 +61,7 @@ export function AlternativesSheet({
     >
       <div className="il-modal-surface flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 p-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 p-4">
           <div className="min-w-0">
             <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-300">
               <Sparkles className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export function AlternativesSheet({
 
         {/* Equipment Filter Chips */}
         {availableEquipmentTabs.length > 2 && (
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-white/10 px-4 py-2.5">
+          <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto border-b border-white/10 px-4 py-2.5">
             {availableEquipmentTabs.map((eq) => {
               const active = equipmentFilter === eq;
               return (
