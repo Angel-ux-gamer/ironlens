@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.dose_and_symptom.twa",
+      "sha256_cert_fingerprints": [
+        "08:EC:EB:A5:8F:34:8E:36:6A:BE:1A:65:2B:1E:02:68:2F:26:7A:CE:F3:6C:71:86:5D:B2:B7:A7:24:5D:D7:9A"
+      ]
+    }
+  }
+]

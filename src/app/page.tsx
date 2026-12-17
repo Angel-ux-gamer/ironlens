@@ -1,0 +1,528 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { CheckCircle2, X } from 'lucide-react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import {
+  addExerciseToProfile,
+  createWorkoutProfile,
+  deleteProfileExercise,
+  deleteWorkoutLog,
+  deleteWorkoutProfile,
+  fetchUserDashboardData,
+  insertWorkoutLog,
+  updateProfileExercise,
+  updateWorkoutProfile,
+  upsertUserPreferences,
+} from '@/lib/supabase-data';
+import type {
+  AppTab,
+  CatalogWorkout,
+  UserPreferences,
+  WorkoutLog,
+  WorkoutProfile,
+} from '@/lib/types';
+import { UiStyleProvider, useUiStyle } from '@/lib/ui-style';
+import { PwaRegister } from '@/components/PwaRegister';
+import { BottomNav } from '@/components/BottomNav';
+import { HomeScreen } from '@/components/HomeScreen';
+import { ExploreScreen } from '@/components/ExploreScreen';
+import { ScannerScreen } from '@/components/ScannerScreen';
+import { ProfilesScreen } from '@/components/ProfilesScreen';
+import { CardioLogModal } from '@/components/CardioLogModal';
+import { AddToProfileModal, type ExerciseDraft } from '@/components/AddToProfileModal';
+import { ActiveWorkoutModal, type ActiveWorkoutSession } from '@/components/ActiveWorkoutModal';
+
+const DEFAULT_PREFERENCES: UserPreferences = {
+  userId: '',
+  fullName: null,
+  dailyCalorieGoal: 450,
+  dailyWorkoutGoal: 1,
+  dailyMinutesGoal: 45,
+  uiStyle: 'glass',
+};
+
+function IronLensShell() {
+  const { setUiStyle } = useUiStyle();
+
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [profilesSubTab, setProfilesSubTab] = useState<'routines' | 'settings'>('routines');
+
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [profiles, setProfiles] = useState<WorkoutProfile[]>([]);
+  const [logs, setLogs] = useState<WorkoutLog[]>([]);
+  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
+
+  const [showCardioModal, setShowCardioModal] = useState(false);
+  const [exerciseDraft, setExerciseDraft] = useState<ExerciseDraft | null>(null);
+  const [activeSession, setActiveSession] = useState<ActiveWorkoutSession | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  // Support PWA manifest shortcut deep links (?tab=scan | ?tab=explore | ?tab=profiles)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam === 'scan' || tabParam === 'explore' || tabParam === 'profiles') {
+      const timer = window.setTimeout(() => setActiveTab(tabParam), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+
+  const loadUserCloudData = useCallback(
+    async (currentUser: User) => {
+      setIsLoadingData(true);
+      try {
+        const data = await fetchUserDashboardData(currentUser.id);
+        setProfiles(data.profiles);
+        setLogs(data.logs);
+        setPreferences(data.preferences);
+        if (
+          typeof window !== 'undefined' &&
+          !window.localStorage.getItem('ironlens-ui-style') &&
+          data.preferences.uiStyle
+        ) {
+          setUiStyle(data.preferences.uiStyle);
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Unable to load Supabase data.');
+      } finally {
+        setIsLoadingData(false);
+      }
+    },
+    [setUiStyle, showToast]
+  );
+
+  // Subscribe to Supabase Auth state
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      const sessionUser = data.session?.user ?? null;
+      setUser(sessionUser);
+      if (sessionUser) {
+        loadUserCloudData(sessionUser);
+      }
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      if (nextUser) {
+        loadUserCloudData(nextUser);
+      } else {
+        setProfiles([]);
+        setLogs([]);
+        setPreferences(DEFAULT_PREFERENCES);
+      }
+    });
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
+  }, [loadUserCloudData]);
+
+  const userName =
+    (typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
+    preferences.fullName ||
+    user?.email?.split('@')[0] ||
+    null;
+
+  const handleSelectTab = (tab: AppTab, subTab?: 'routines' | 'settings') => {
+    setActiveTab(tab);
+    if (subTab) {
+      setProfilesSubTab(subTab);
+    }
+  };
+
+  const handleRequireAuth = () => {
+    setActiveTab('profiles');
+    setProfilesSubTab('routines');
+    showToast('Sign in to save routines and logs to your Supabase account.');
+  };
+
+  const handleSignOut = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setProfiles([]);
+    setLogs([]);
+    setPreferences(DEFAULT_PREFERENCES);
+    showToast('Signed out.');
+  };
+
+  const handleCreateProfile = async (params: {
+    name: string;
+    focusArea: string;
+    description?: string;
+    color: string;
+    estimatedMinutes: number;
+  }) => {
+    if (!user) {
+      handleRequireAuth();
+      return;
+    }
+    const created = await createWorkoutProfile({ userId: user.id, ...params });
+    setProfiles((prev) => [...prev, created]);
+    showToast(`Created "${created.name}"`);
+  };
+
+  const handleUpdateProfile = async (params: {
+    profileId: string;
+    name: string;
+    focusArea: string;
+    description?: string;
+    color: string;
+    estimatedMinutes: number;
+  }) => {
+    if (!user) return;
+    await updateWorkoutProfile({ userId: user.id, ...params });
+    setProfiles((prev) =>
+      prev.map((p) =>
+        p.id === params.profileId
+          ? {
+              ...p,
+              name: params.name.trim(),
+              focusArea: params.focusArea.trim(),
+              description: params.description?.trim() || null,
+              color: params.color,
+              estimatedMinutes: params.estimatedMinutes,
+            }
+          : p
+      )
+    );
+    showToast('Routine updated.');
+  };
+
+  const handleDeleteProfile = async (profileId: string) => {
+    if (!user) return;
+    await deleteWorkoutProfile(profileId, user.id);
+    setProfiles((prev) => prev.filter((p) => p.id !== profileId));
+    showToast('Routine deleted.');
+  };
+
+  const handleAddExercise = async (params: {
+    profileId: string;
+    exerciseName: string;
+    category: string;
+    equipment: string;
+    sets: number;
+    reps: string;
+    restNotes?: string;
+    source: 'library' | 'scanner' | 'custom';
+  }) => {
+    if (!user) {
+      handleRequireAuth();
+      return;
+    }
+    const target = profiles.find((p) => p.id === params.profileId);
+    const created = await addExerciseToProfile({
+      userId: user.id,
+      ...params,
+      sortOrder: target?.exercises.length ?? 0,
+    });
+    setProfiles((prev) =>
+      prev.map((p) =>
+        p.id === params.profileId ? { ...p, exercises: [...p.exercises, created] } : p
+      )
+    );
+    showToast(`Added "${created.exerciseName}"`);
+  };
+
+  const handleCreateProfileAndAdd = async (params: {
+    profileName: string;
+    focusArea: string;
+    draft: ExerciseDraft;
+  }) => {
+    if (!user) {
+      handleRequireAuth();
+      return;
+    }
+    const newProfile = await createWorkoutProfile({
+      userId: user.id,
+      name: params.profileName,
+      focusArea: params.focusArea,
+      color: '#2F9D8E',
+      estimatedMinutes: 35,
+    });
+    const createdEx = await addExerciseToProfile({
+      userId: user.id,
+      profileId: newProfile.id,
+      exerciseName: params.draft.exerciseName,
+      category: params.draft.category,
+      equipment: params.draft.equipment,
+      sets: params.draft.sets,
+      reps: params.draft.reps,
+      restNotes: params.draft.restNotes,
+      source: params.draft.source,
+      sortOrder: 0,
+    });
+    setProfiles((prev) => [...prev, { ...newProfile, exercises: [createdEx] }]);
+    showToast(`Saved to new profile "${newProfile.name}"`);
+  };
+
+  const handleUpdateExercise = async (params: {
+    exerciseId: string;
+    exerciseName: string;
+    sets: number;
+    reps: string;
+    restNotes?: string;
+    equipment: string;
+  }) => {
+    if (!user) return;
+    await updateProfileExercise({ userId: user.id, ...params });
+    setProfiles((prev) =>
+      prev.map((p) => ({
+        ...p,
+        exercises: p.exercises.map((ex) =>
+          ex.id === params.exerciseId
+            ? {
+                ...ex,
+                exerciseName: params.exerciseName.trim(),
+                sets: params.sets,
+                reps: params.reps.trim(),
+                restNotes: params.restNotes?.trim() || null,
+                equipment: params.equipment.trim(),
+              }
+            : ex
+        ),
+      }))
+    );
+    showToast('Exercise updated.');
+  };
+
+  const handleDeleteExercise = async (exerciseId: string) => {
+    if (!user) return;
+    await deleteProfileExercise(exerciseId, user.id);
+    setProfiles((prev) =>
+      prev.map((p) => ({
+        ...p,
+        exercises: p.exercises.filter((ex) => ex.id !== exerciseId),
+      }))
+    );
+    showToast('Exercise removed.');
+  };
+
+  const handleSaveWorkoutLog = async (params: {
+    title: string;
+    profileId?: string | null;
+    logType: 'workout' | 'cardio';
+    durationMinutes: number;
+    caloriesBurned: number;
+    notes?: string;
+  }) => {
+    if (!user) {
+      handleRequireAuth();
+      return;
+    }
+    const created = await insertWorkoutLog({ userId: user.id, ...params });
+    setLogs((prev) => [created, ...prev]);
+    showToast(`Logged "${created.title}" (+${created.caloriesBurned} kcal)`);
+  };
+
+  const handleDeleteLog = async (logId: string) => {
+    if (!user) return;
+    await deleteWorkoutLog(logId, user.id);
+    setLogs((prev) => prev.filter((l) => l.id !== logId));
+    showToast('Activity log deleted.');
+  };
+
+  const handleUpdatePreferences = async (patch: Partial<Omit<UserPreferences, 'userId'>>) => {
+    if (!user) return;
+    const merged: UserPreferences = {
+      ...preferences,
+      ...patch,
+      userId: user.id,
+      fullName: preferences.fullName ?? userName,
+    };
+    setPreferences(merged);
+    await upsertUserPreferences(user.id, merged);
+  };
+
+  const startCatalogWorkout = (workout: CatalogWorkout) => {
+    setActiveSession({
+      title: workout.title,
+      logType: workout.category === 'Cardio' || workout.category === 'HIIT' ? 'cardio' : 'workout',
+      estimatedCalories: workout.calories,
+      exercises: workout.exercises.map((ex, idx) => ({
+        id: `${workout.id}-${idx}`,
+        name: ex.name,
+        sets: ex.sets,
+        reps: ex.reps,
+        restNotes: ex.restNotes,
+        equipment: ex.equipment,
+      })),
+    });
+  };
+
+  const startProfileRoutine = (profile: WorkoutProfile) => {
+    setActiveSession({
+      title: profile.name,
+      profileId: profile.id,
+      logType: profile.focusArea === 'Cardio' || profile.focusArea === 'HIIT' ? 'cardio' : 'workout',
+      estimatedCalories: Math.max(120, profile.estimatedMinutes * 8),
+      exercises: profile.exercises.map((ex) => ({
+        id: ex.id,
+        name: ex.exerciseName,
+        sets: ex.sets,
+        reps: ex.reps,
+        restNotes: ex.restNotes,
+        equipment: ex.equipment,
+      })),
+    });
+  };
+
+  return (
+    <div className="min-h-dvh pb-28">
+      <PwaRegister />
+
+      <main className="mx-auto w-full max-w-md px-4 pt-3">
+        {activeTab === 'home' && (
+          <HomeScreen
+            userName={userName}
+            isAuthenticated={Boolean(user)}
+            isLoadingData={isLoadingData}
+            profiles={profiles}
+            logs={logs}
+            preferences={preferences}
+            onNavigate={handleSelectTab}
+            onOpenCardioModal={() => setShowCardioModal(true)}
+            onStartRoutine={startProfileRoutine}
+          />
+        )}
+
+        {activeTab === 'explore' && (
+          <ExploreScreen
+            onStartWorkout={startCatalogWorkout}
+            onAddExerciseToProfile={(draft) => setExerciseDraft(draft)}
+          />
+        )}
+
+        {activeTab === 'scan' && (
+          <ScannerScreen onAddExerciseToProfile={(draft) => setExerciseDraft(draft)} />
+        )}
+
+        {activeTab === 'profiles' && (
+          <ProfilesScreen
+            subTab={profilesSubTab}
+            onChangeSubTab={setProfilesSubTab}
+            isAuthenticated={Boolean(user)}
+            userEmail={user?.email ?? null}
+            userName={userName}
+            profiles={profiles}
+            logs={logs}
+            preferences={preferences}
+            onSignOut={handleSignOut}
+            onCreateProfile={handleCreateProfile}
+            onUpdateProfile={handleUpdateProfile}
+            onDeleteProfile={handleDeleteProfile}
+            onAddExercise={(params) => handleAddExercise(params)}
+            onUpdateExercise={handleUpdateExercise}
+            onDeleteExercise={handleDeleteExercise}
+            onStartRoutine={startProfileRoutine}
+            onUpdatePreferences={handleUpdatePreferences}
+            onDeleteLog={handleDeleteLog}
+            onGoToScanner={() => setActiveTab('scan')}
+            onGoToExplore={() => setActiveTab('explore')}
+          />
+        )}
+      </main>
+
+      <BottomNav
+        activeTab={activeTab}
+        profilesSubTab={profilesSubTab}
+        onSelectTab={handleSelectTab}
+      />
+
+      {/* Cardio Log Modal */}
+      <CardioLogModal
+        isOpen={showCardioModal}
+        isAuthenticated={Boolean(user)}
+        onClose={() => setShowCardioModal(false)}
+        onRequireAuth={handleRequireAuth}
+        onSaveCardio={(params) =>
+          handleSaveWorkoutLog({
+            ...params,
+            logType: 'cardio',
+          })
+        }
+      />
+
+      {/* Add Exercise to Profile Modal (used by AI Scanner & Explore) */}
+      <AddToProfileModal
+        key={exerciseDraft?.exerciseName ?? 'closed'}
+        draft={exerciseDraft}
+        profiles={profiles}
+        isAuthenticated={Boolean(user)}
+        onClose={() => setExerciseDraft(null)}
+        onRequireAuth={handleRequireAuth}
+        onCreateProfileAndAdd={handleCreateProfileAndAdd}
+        onAddToExistingProfile={({ profileId, draft }) =>
+          handleAddExercise({
+            profileId,
+            exerciseName: draft.exerciseName,
+            category: draft.category,
+            equipment: draft.equipment,
+            sets: draft.sets,
+            reps: draft.reps,
+            restNotes: draft.restNotes,
+            source: draft.source,
+          })
+        }
+      />
+
+      {/* Live Active Workout Runner */}
+      <ActiveWorkoutModal
+        key={activeSession?.title ?? 'idle'}
+        session={activeSession}
+        isAuthenticated={Boolean(user)}
+        onClose={() => setActiveSession(null)}
+        onRequireAuth={handleRequireAuth}
+        onCompleteWorkout={handleSaveWorkoutLog}
+      />
+
+      {/* Floating Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-4 right-4 top-4 z-50 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl bg-[#1F2933] px-4 py-3 text-xs font-bold text-white shadow-xl"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F9D8E]" />
+            <span>{toastMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            aria-label="Dismiss notification"
+            className="text-white/70 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <UiStyleProvider>
+      <IronLensShell />
+    </UiStyleProvider>
+  );
+}

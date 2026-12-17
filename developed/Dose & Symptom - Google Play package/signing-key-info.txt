@@ -1,0 +1,10 @@
+Keep this file and signing.keystore in a safe place. You'll need these files if you want to upload future versions of your PWA to the Google Play Store.
+
+Key store file: signing.keystore
+Key store password: XC7psK5FgbdJ
+Key alias: my-key-alias
+Key password: XC7psK5FgbdJ
+Signer's full name: Dose & Symptom Admin
+Signer's organization: Dose & Symptom — Care Log
+Signer's organizational unit: Engineering
+Signer's country code: US

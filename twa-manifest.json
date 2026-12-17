@@ -1,0 +1,50 @@
+{
+  "packageId": "app.ironlens.fitness",
+  "host": "ironlens.vercel.app",
+  "name": "IronLens — AI Fitness & Workout Tracker",
+  "launcherName": "IronLens",
+  "display": "standalone",
+  "themeColor": "#2F9D8E",
+  "themeColorDark": "#1F2933",
+  "navigationColor": "#F4F6F8",
+  "navigationColorDark": "#1F2933",
+  "navigationDividerColor": "#E2E8F0",
+  "navigationDividerColorDark": "#334155",
+  "backgroundColor": "#F4F6F8",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ironlens.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://ironlens.vercel.app/icon-512.png",
+  "monochromeIconUrl": "https://ironlens.vercel.app/icon-192.png",
+  "shortcuts": [
+    {
+      "name": "Scan Equipment",
+      "shortName": "Scan",
+      "url": "https://ironlens.vercel.app/?tab=scan",
+      "chosenIconUrl": "https://ironlens.vercel.app/icon-192.png"
+    },
+    {
+      "name": "Explore Workouts",
+      "shortName": "Explore",
+      "url": "https://ironlens.vercel.app/?tab=explore",
+      "chosenIconUrl": "https://ironlens.vercel.app/icon-192.png"
+    }
+  ],
+  "generatorApp": "PWABuilder",
+  "webManifestUrl": "https://ironlens.vercel.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": { "enabled": false },
+    "playBilling": { "enabled": false }
+  },
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ironlens.vercel.app/",
+  "minSdkVersion": 23,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1
+}
