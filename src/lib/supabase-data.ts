@@ -23,6 +23,20 @@ export async function fetchUserDashboardData(userId: string): Promise<{
 }> {
   const supabase = requireSupabase();
 
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) {
+    console.error('[IronLens] Supabase auth.getSession() error:', sessionError);
+    throw new Error(sessionError.message);
+  }
+  const activeSession = sessionData.session;
+  if (!activeSession || activeSession.user.id !== userId) {
+    console.error(
+      '[IronLens] Aborted workout_profiles fetch: no active authenticated session for user',
+      { expectedUserId: userId, sessionUserId: activeSession?.user?.id ?? null }
+    );
+    throw new Error('Authentication session not ready yet.');
+  }
+
   const [profilesRes, logsRes, prefsRes] = await Promise.all([
     supabase
       .from('workout_profiles')
@@ -77,9 +91,21 @@ export async function fetchUserDashboardData(userId: string): Promise<{
     exerciseError = legacyRes.error;
   }
 
-  if (profilesRes.error) throw new Error(profilesRes.error.message);
-  if (exerciseError) throw new Error(exerciseError.message);
-  if (logsRes.error) throw new Error(logsRes.error.message);
+  if (profilesRes.error) {
+    console.error('[IronLens] Error fetching workout_profiles:', profilesRes.error);
+    throw new Error(profilesRes.error.message);
+  }
+  if (exerciseError) {
+    console.error('[IronLens] Error fetching workout_profile_exercises:', exerciseError);
+    throw new Error(exerciseError.message);
+  }
+  if (logsRes.error) {
+    console.error('[IronLens] Error fetching workout_logs:', logsRes.error);
+    throw new Error(logsRes.error.message);
+  }
+  if (prefsRes.error) {
+    console.error('[IronLens] Error fetching user_preferences:', prefsRes.error);
+  }
 
   const exercisesByProfile = new Map<string, WorkoutProfileExercise[]>();
   for (const row of exerciseRows) {

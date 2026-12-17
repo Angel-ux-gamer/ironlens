@@ -19,10 +19,6 @@ const PRO_PERKS = [
     note: 'Free: 3 scans/week',
   },
   {
-    title: 'Unlimited Custom Routines',
-    note: 'Free: up to 2',
-  },
-  {
     title: 'Full Offline Library & Priority Cloud Sync',
     note: null,
   },

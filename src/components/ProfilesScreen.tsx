@@ -22,7 +22,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import { FREE_MAX_ROUTINES, useSubscription } from '@/lib/subscription';
+import { useSubscription } from '@/lib/subscription';
 import type {
   ExerciseDbItem,
   GlassTint,
@@ -45,6 +45,8 @@ interface ProfilesScreenProps {
   exercisesDb: ExerciseDbItem[];
   subTab: 'routines' | 'settings';
   onChangeSubTab: (next: 'routines' | 'settings') => void;
+  authLoading: boolean;
+  isLoadingData: boolean;
   isAuthenticated: boolean;
   userEmail: string | null;
   userName: string | null;
@@ -209,6 +211,8 @@ export function ProfilesScreen({
   exercisesDb,
   subTab,
   onChangeSubTab,
+  authLoading,
+  isLoadingData,
   isAuthenticated,
   userEmail,
   userName,
@@ -233,7 +237,6 @@ export function ProfilesScreen({
     isPro,
     proPlan,
     scansRemaining,
-    canCreateRoutine,
     glassTint,
     setGlassTint,
     openPaywall,
@@ -326,12 +329,6 @@ export function ProfilesScreen({
     .slice(0, 30);
 
   const openNewProfileModal = () => {
-    if (!canCreateRoutine(profiles.length)) {
-      openPaywall(
-        'Free accounts include up to 2 custom workout routines. Upgrade to IronLens Pro for unlimited routines.'
-      );
-      return;
-    }
     setProfileFormError(null);
     setEditingProfile(null);
     setProfileName('');
@@ -586,8 +583,8 @@ export function ProfilesScreen({
                 </h2>
                 <p className="mt-0.5 text-xs font-medium text-[#94A3B8]">
                   {isPro
-                    ? 'Unlimited AI scans, unlimited routines, and exclusive glass tints unlocked.'
-                    : `${scansRemaining}/3 weekly scans left · ${profiles.length}/${FREE_MAX_ROUTINES} routines used`}
+                    ? 'Unlimited AI scans, custom routines, and exclusive glass tints unlocked.'
+                    : `${scansRemaining}/3 weekly scans left · ${profiles.length} saved routines`}
                 </p>
               </div>
 
@@ -811,6 +808,11 @@ export function ProfilesScreen({
             </div>
           </section>
         </div>
+      ) : authLoading ? (
+        <div className="glass-card flex items-center justify-center gap-2.5 p-8 text-xs font-bold text-[#94A3B8]">
+          <Loader2 className="h-5 w-5 animate-spin text-teal-300" />
+          <span>Restoring your Supabase session…</span>
+        </div>
       ) : !isAuthenticated ? (
         <SupabaseAuthCard />
       ) : (
@@ -818,10 +820,7 @@ export function ProfilesScreen({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-extrabold text-[#F8FAFC]">
-                Your Workout Profiles{' '}
-                <span className="text-xs font-bold text-[#94A3B8]">
-                  ({isPro ? profiles.length : `${profiles.length}/${FREE_MAX_ROUTINES} Free`})
-                </span>
+                Your Workout Profiles
               </h2>
               <p className="text-xs font-medium text-[#94A3B8]">
                 Custom routines saved directly to your Supabase account.
@@ -832,16 +831,17 @@ export function ProfilesScreen({
               onClick={openNewProfileModal}
               className="il-btn-primary inline-flex min-h-[42px] items-center gap-1.5 px-4 text-xs"
             >
-              {!canCreateRoutine(profiles.length) ? (
-                <Lock className="h-3.5 w-3.5" />
-              ) : (
-                <Plus className="h-4 w-4" strokeWidth={2.5} />
-              )}
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
               <span>New Routine</span>
             </button>
           </div>
 
-          {profiles.length === 0 ? (
+          {isLoadingData && profiles.length === 0 ? (
+            <div className="glass-card flex items-center justify-center gap-2.5 p-8 text-xs font-bold text-[#94A3B8]">
+              <Loader2 className="h-5 w-5 animate-spin text-teal-300" />
+              <span>Loading your workout profiles…</span>
+            </div>
+          ) : profiles.length === 0 ? (
             <div className="glass-card p-6 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-300/25 bg-teal-400/15 text-teal-300">
                 <Dumbbell className="h-6 w-6" />

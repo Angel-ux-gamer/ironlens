@@ -5,6 +5,11 @@ import type { User } from '@supabase/supabase-js';
 import { CheckCircle2, X } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
+  clearCachedDashboard,
+  readCachedDashboard,
+  writeCachedDashboard,
+} from '@/lib/local-cache';
+import {
   addExerciseToProfile,
   createWorkoutProfile,
   deleteProfileExercise,
@@ -49,9 +54,11 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 
 function IronLensShell({
   user,
+  authLoading,
   onClearUserData,
 }: {
   user: User | null;
+  authLoading: boolean;
   onClearUserData: () => void;
 }) {
   const { setUiStyle } = useUiStyle();
@@ -59,10 +66,8 @@ function IronLensShell({
     isPro,
     proPlan,
     glassTint,
-    canCreateRoutine,
     paywallOpen,
     paywallReason,
-    openPaywall,
     closePaywall,
   } = useSubscription();
 
@@ -127,10 +132,19 @@ function IronLensShell({
     async (currentUser: User) => {
       setIsLoadingData(true);
       try {
+        const cached = await readCachedDashboard(currentUser.id);
+        if (cached) {
+          setProfiles(cached.profiles);
+          setLogs(cached.logs);
+          setPreferences(cached.preferences);
+        }
+
         const data = await fetchUserDashboardData(currentUser.id);
         setProfiles(data.profiles);
         setLogs(data.logs);
         setPreferences(data.preferences);
+        await writeCachedDashboard(currentUser.id, data);
+
         if (
           typeof window !== 'undefined' &&
           !window.localStorage.getItem('ironlens-ui-style') &&
@@ -139,6 +153,7 @@ function IronLensShell({
           setUiStyle(data.preferences.uiStyle);
         }
       } catch (err) {
+        console.error('[IronLens] Failed to sync cloud data:', err);
         showToast(err instanceof Error ? err.message : 'Unable to load Supabase data.');
       } finally {
         setIsLoadingData(false);
@@ -147,8 +162,9 @@ function IronLensShell({
     [setUiStyle, showToast]
   );
 
-  // Sync cloud dashboard data whenever authenticated user changes
+  // Wait for Supabase Auth session before fetching or resetting state
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
     const timer = window.setTimeout(() => {
       if (!active) return;
@@ -164,7 +180,7 @@ function IronLensShell({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [loadUserCloudData, user]);
+  }, [authLoading, loadUserCloudData, user]);
 
   const userName =
     (typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
@@ -185,10 +201,29 @@ function IronLensShell({
     showToast('Sign in to save routines and logs to your Supabase account.');
   };
 
+  const syncLocalCache = useCallback(
+    (
+      nextProfiles: WorkoutProfile[],
+      nextLogs: WorkoutLog[],
+      nextPrefs: UserPreferences
+    ) => {
+      if (!user) return;
+      void writeCachedDashboard(user.id, {
+        profiles: nextProfiles,
+        logs: nextLogs,
+        preferences: nextPrefs,
+      });
+    },
+    [user]
+  );
+
   const handleSignOut = async () => {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    const currentUserId = user?.id;
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    await clearCachedDashboard(currentUserId);
     setProfiles([]);
     setLogs([]);
     setPreferences(DEFAULT_PREFERENCES);
@@ -207,14 +242,10 @@ function IronLensShell({
       handleRequireAuth();
       return;
     }
-    if (!canCreateRoutine(profiles.length)) {
-      openPaywall(
-        'Free accounts include up to 2 custom workout routines. Upgrade to IronLens Pro for unlimited routines.'
-      );
-      return;
-    }
     const created = await createWorkoutProfile({ userId: user.id, ...params });
-    setProfiles((prev) => [...prev, created]);
+    const nextProfiles = [...profiles, created];
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast(`Created "${created.name}"`);
   };
 
@@ -228,27 +259,29 @@ function IronLensShell({
   }) => {
     if (!user) return;
     await updateWorkoutProfile({ userId: user.id, ...params });
-    setProfiles((prev) =>
-      prev.map((p) =>
-        p.id === params.profileId
-          ? {
-              ...p,
-              name: params.name.trim(),
-              focusArea: params.focusArea.trim(),
-              description: params.description?.trim() || null,
-              color: params.color,
-              estimatedMinutes: params.estimatedMinutes,
-            }
-          : p
-      )
+    const nextProfiles = profiles.map((p) =>
+      p.id === params.profileId
+        ? {
+            ...p,
+            name: params.name.trim(),
+            focusArea: params.focusArea.trim(),
+            description: params.description?.trim() || null,
+            color: params.color,
+            estimatedMinutes: params.estimatedMinutes,
+          }
+        : p
     );
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast('Routine updated.');
   };
 
   const handleDeleteProfile = async (profileId: string) => {
     if (!user) return;
     await deleteWorkoutProfile(profileId, user.id);
-    setProfiles((prev) => prev.filter((p) => p.id !== profileId));
+    const nextProfiles = profiles.filter((p) => p.id !== profileId);
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast('Routine deleted.');
   };
 
@@ -273,11 +306,11 @@ function IronLensShell({
       ...params,
       sortOrder: target?.exercises.length ?? 0,
     });
-    setProfiles((prev) =>
-      prev.map((p) =>
-        p.id === params.profileId ? { ...p, exercises: [...p.exercises, created] } : p
-      )
+    const nextProfiles = profiles.map((p) =>
+      p.id === params.profileId ? { ...p, exercises: [...p.exercises, created] } : p
     );
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast(`Added "${created.exerciseName}"`);
   };
 
@@ -310,7 +343,9 @@ function IronLensShell({
       source: params.draft.source,
       sortOrder: 0,
     });
-    setProfiles((prev) => [...prev, { ...newProfile, exercises: [createdEx] }]);
+    const nextProfiles = [...profiles, { ...newProfile, exercises: [createdEx] }];
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast(`Saved to new profile "${newProfile.name}"`);
   };
 
@@ -325,39 +360,39 @@ function IronLensShell({
   }) => {
     if (!user) return;
     await updateProfileExercise({ userId: user.id, ...params });
-    setProfiles((prev) =>
-      prev.map((p) => ({
-        ...p,
-        exercises: p.exercises.map((ex) =>
-          ex.id === params.exerciseId
-            ? {
-                ...ex,
-                exerciseId:
-                  params.linkedExerciseId !== undefined
-                    ? params.linkedExerciseId
-                    : ex.exerciseId,
-                exerciseName: params.exerciseName.trim(),
-                sets: params.sets,
-                reps: params.reps.trim(),
-                restNotes: params.restNotes?.trim() || null,
-                equipment: params.equipment.trim(),
-              }
-            : ex
-        ),
-      }))
-    );
+    const nextProfiles = profiles.map((p) => ({
+      ...p,
+      exercises: p.exercises.map((ex) =>
+        ex.id === params.exerciseId
+          ? {
+              ...ex,
+              exerciseId:
+                params.linkedExerciseId !== undefined
+                  ? params.linkedExerciseId
+                  : ex.exerciseId,
+              exerciseName: params.exerciseName.trim(),
+              sets: params.sets,
+              reps: params.reps.trim(),
+              restNotes: params.restNotes?.trim() || null,
+              equipment: params.equipment.trim(),
+            }
+          : ex
+      ),
+    }));
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast('Exercise updated.');
   };
 
   const handleDeleteExercise = async (exerciseId: string) => {
     if (!user) return;
     await deleteProfileExercise(exerciseId, user.id);
-    setProfiles((prev) =>
-      prev.map((p) => ({
-        ...p,
-        exercises: p.exercises.filter((ex) => ex.id !== exerciseId),
-      }))
-    );
+    const nextProfiles = profiles.map((p) => ({
+      ...p,
+      exercises: p.exercises.filter((ex) => ex.id !== exerciseId),
+    }));
+    setProfiles(nextProfiles);
+    syncLocalCache(nextProfiles, logs, preferences);
     showToast('Exercise removed.');
   };
 
@@ -374,14 +409,18 @@ function IronLensShell({
       return;
     }
     const created = await insertWorkoutLog({ userId: user.id, ...params });
-    setLogs((prev) => [created, ...prev]);
+    const nextLogs = [created, ...logs];
+    setLogs(nextLogs);
+    syncLocalCache(profiles, nextLogs, preferences);
     showToast(`Logged "${created.title}" (+${created.caloriesBurned} kcal)`);
   };
 
   const handleDeleteLog = async (logId: string) => {
     if (!user) return;
     await deleteWorkoutLog(logId, user.id);
-    setLogs((prev) => prev.filter((l) => l.id !== logId));
+    const nextLogs = logs.filter((l) => l.id !== logId);
+    setLogs(nextLogs);
+    syncLocalCache(profiles, nextLogs, preferences);
     showToast('Activity log deleted.');
   };
 
@@ -394,6 +433,7 @@ function IronLensShell({
       fullName: preferences.fullName ?? userName,
     };
     setPreferences(merged);
+    syncLocalCache(profiles, logs, merged);
     await upsertUserPreferences(user.id, merged);
   };
 
@@ -504,6 +544,8 @@ function IronLensShell({
             exercisesDb={exercisesDb}
             subTab={profilesSubTab}
             onChangeSubTab={setProfilesSubTab}
+            authLoading={authLoading}
+            isLoadingData={isLoadingData}
             isAuthenticated={Boolean(user)}
             userEmail={user?.email ?? null}
             userName={userName}
@@ -626,20 +668,42 @@ function IronLensShell({
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    if (!supabase) {
+      const timer = window.setTimeout(() => {
+        if (active) setAuthLoading(false);
+      }, 0);
+      return () => {
+        active = false;
+        window.clearTimeout(timer);
+      };
+    }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('[IronLens] Error resolving auth session:', error);
+        }
+        setUser(data.session?.user ?? null);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
       setUser(session?.user ?? null);
+      setAuthLoading(false);
     });
 
     return () => {
+      active = false;
       subscription.subscription.unsubscribe();
     };
   }, []);
@@ -647,7 +711,11 @@ export default function HomePage() {
   return (
     <UiStyleProvider>
       <SubscriptionProvider user={user}>
-        <IronLensShell user={user} onClearUserData={() => setUser(null)} />
+        <IronLensShell
+          user={user}
+          authLoading={authLoading}
+          onClearUserData={() => setUser(null)}
+        />
       </SubscriptionProvider>
     </UiStyleProvider>
   );
