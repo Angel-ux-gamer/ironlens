@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.ironlens",
+        "sha256_cert_fingerprints": ["06:41:30:8C:57:4A:CE:37:89:D0:12:09:7C:F0:A3:1A:3A:EB:4A:DD:8F:BF:42:6B:B9:9E:A9:98:BB:F9:6D:37"]
+      }
+    }]

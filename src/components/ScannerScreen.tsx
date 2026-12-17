@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Camera,
   CheckCircle2,
+  Crown,
   Dumbbell,
   ImagePlus,
   Loader2,
@@ -14,6 +15,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
+import { FREE_WEEKLY_SCAN_LIMIT, useSubscription } from '@/lib/subscription';
 import type { EquipmentScanExercise, EquipmentScanResult } from '@/lib/types';
 import type { ExerciseDraft } from './AddToProfileModal';
 
@@ -58,6 +60,7 @@ async function compressImageToBase64(file: File): Promise<{
 }
 
 export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
+  const { isPro, scansRemaining, canScan, consumeScanQuota, openPaywall } = useSubscription();
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
@@ -95,6 +98,7 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
       }
 
       setScanResult(payload.result);
+      await consumeScanQuota();
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Something went wrong while analyzing the image.'
@@ -137,10 +141,37 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
   return (
     <div className="space-y-4">
       <header className="pt-1">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
-          Gemini Vision AI
-        </p>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
+            Gemini Vision AI
+          </p>
+          {isPro ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/35 bg-teal-400/20 px-3 py-1 text-[11px] font-extrabold text-teal-200">
+              <Crown className="h-3.5 w-3.5 text-teal-300" />
+              <span>Unlimited · Pro</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                openPaywall(
+                  'Upgrade to IronLens Pro for unlimited AI equipment scans every week.'
+                )
+              }
+              className="il-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#F8FAFC] transition hover:border-white/30"
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  scansRemaining > 0 ? 'bg-teal-300' : 'bg-[#F39C6B]'
+                }`}
+              />
+              <span className="tabular-nums">
+                {scansRemaining} / {FREE_WEEKLY_SCAN_LIMIT} free scans left this week
+              </span>
+            </button>
+          )}
+        </div>
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
           AI Equipment Scanner
         </h1>
         <p className="mt-1 text-xs font-medium text-[#94A3B8]">
@@ -215,7 +246,15 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
           <button
             type="button"
             disabled={isScanning}
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => {
+              if (!canScan) {
+                openPaywall(
+                  'You have used all 3 free AI equipment scans this week. Upgrade to Pro for unlimited scans.'
+                );
+                return;
+              }
+              cameraInputRef.current?.click();
+            }}
             className="il-btn-primary flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm active:scale-98 disabled:opacity-60"
           >
             <Camera className="h-5 w-5" />
@@ -225,7 +264,15 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
           <button
             type="button"
             disabled={isScanning}
-            onClick={() => uploadInputRef.current?.click()}
+            onClick={() => {
+              if (!canScan) {
+                openPaywall(
+                  'You have used all 3 free AI equipment scans this week. Upgrade to Pro for unlimited scans.'
+                );
+                return;
+              }
+              uploadInputRef.current?.click();
+            }}
             className="il-btn-teal flex min-h-[50px] items-center justify-center gap-2 px-4 text-sm font-bold active:scale-98 disabled:opacity-60"
           >
             <ImagePlus className="h-5 w-5" />
@@ -236,7 +283,15 @@ export function ScannerScreen({ onAddExerciseToProfile }: ScannerScreenProps) {
         {imageBase64 && !isScanning && (
           <button
             type="button"
-            onClick={() => runEquipmentScan(imageBase64, mimeType, hint)}
+            onClick={() => {
+              if (!canScan) {
+                openPaywall(
+                  'You have used all 3 free AI equipment scans this week. Upgrade to Pro for unlimited scans.'
+                );
+                return;
+              }
+              runEquipmentScan(imageBase64, mimeType, hint);
+            }}
             className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-1.5 text-xs font-bold text-teal-300"
           >
             <RefreshCw className="h-3.5 w-3.5" />

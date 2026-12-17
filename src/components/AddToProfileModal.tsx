@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Loader2, Plus, X } from 'lucide-react';
+import { Check, Crown, Loader2, Lock, Plus, X } from 'lucide-react';
+import { useSubscription } from '@/lib/subscription';
 import type { WorkoutProfile } from '@/lib/types';
 
 export interface ExerciseDraft {
@@ -40,6 +41,7 @@ export function AddToProfileModal({
   onCreateProfileAndAdd,
   onAddToExistingProfile,
 }: AddToProfileModalProps) {
+  const { isPro, canCreateRoutine, openPaywall } = useSubscription();
   const [selectedProfileId, setSelectedProfileId] = useState<string>(profiles[0]?.id ?? '__new__');
   const [newProfileName, setNewProfileName] = useState('');
   const [newFocusArea, setNewFocusArea] = useState('Strength');
@@ -73,6 +75,14 @@ export function AddToProfileModal({
     setIsSaving(true);
     try {
       if (effectiveChoice === '__new__') {
+        if (!canCreateRoutine(profiles.length)) {
+          onClose();
+          openPaywall(
+            'Free accounts include up to 2 custom workout routines. Upgrade to Pro for unlimited routines.'
+          );
+          setIsSaving(false);
+          return;
+        }
         const cleanName = newProfileName.trim();
         if (!cleanName) {
           setErrorMsg('Enter a name for your new workout profile.');
@@ -182,15 +192,32 @@ export function AddToProfileModal({
 
                 <button
                   type="button"
-                  onClick={() => setSelectedProfileId('__new__')}
-                  className={`flex min-h-[48px] w-full items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition ${
+                  onClick={() => {
+                    if (!canCreateRoutine(profiles.length)) {
+                      onClose();
+                      openPaywall(
+                        'Free accounts include up to 2 custom workout routines. Upgrade to Pro for unlimited routines.'
+                      );
+                      return;
+                    }
+                    setSelectedProfileId('__new__');
+                  }}
+                  className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition ${
                     effectiveChoice === '__new__'
                       ? 'border-teal-300/45 bg-teal-400/15 text-teal-200'
                       : 'border-dashed border-white/20 text-[#94A3B8]'
                   }`}
                 >
-                  <Plus className="h-4 w-4" />
-                  Create New Workout Profile
+                  <span className="flex items-center gap-2">
+                    <Plus className="h-4 w-4" />
+                    Create New Workout Profile
+                  </span>
+                  {!isPro && !canCreateRoutine(profiles.length) && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/30 bg-teal-400/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
+                      <Lock className="h-3 w-3" />
+                      Pro
+                    </span>
+                  )}
                 </button>
               </div>
             </div>
@@ -283,6 +310,12 @@ export function AddToProfileModal({
               )}
               <span>{isSaving ? 'Saving...' : 'Save to Profile'}</span>
             </button>
+            {!isPro && profiles.length >= 2 && (
+              <p className="flex items-center justify-center gap-1 text-[11px] font-medium text-[#94A3B8]">
+                <Crown className="h-3 w-3 text-teal-300" />
+                Free plan includes up to 2 profiles
+              </p>
+            )}
           </form>
         )}
       </div>

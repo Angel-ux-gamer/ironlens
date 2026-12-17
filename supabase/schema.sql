@@ -3,7 +3,27 @@
 
 create extension if not exists "pgcrypto";
 
--- 1. User Preferences & Goals
+-- 1. User Profiles & Subscription State (IronLens Pro)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  is_pro boolean not null default false,
+  pro_plan text check (pro_plan in ('monthly', 'yearly', 'lifetime')),
+  scans_used_this_week integer not null default 0,
+  scans_reset_at timestamptz not null default now(),
+  glass_tint text not null default 'default' check (glass_tint in ('default', 'midnight', 'emerald', 'gold')),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "Users can manage own profiles" on public.profiles;
+create policy "Users can manage own profiles"
+  on public.profiles
+  for all
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- 2. User Preferences & Goals
 create table if not exists public.user_preferences (
   user_id uuid primary key references auth.users(id) on delete cascade,
   full_name text,

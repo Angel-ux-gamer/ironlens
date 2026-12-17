@@ -1,5 +1,17 @@
 export type AppTab = 'home' | 'explore' | 'scan' | 'profiles';
 
+export type ProPlan = 'monthly' | 'yearly' | 'lifetime';
+
+export type GlassTint = 'default' | 'midnight' | 'emerald' | 'gold';
+
+export interface SubscriptionState {
+  isPro: boolean;
+  proPlan: ProPlan | null;
+  scansUsedThisWeek: number;
+  scansResetAt: string;
+  glassTint: GlassTint;
+}
+
 export type WorkoutCategory =
   | 'All'
   | 'Strength'

@@ -26,6 +26,7 @@ import type {
   WorkoutProfile,
 } from '@/lib/types';
 import { UiStyleProvider, useUiStyle } from '@/lib/ui-style';
+import { SubscriptionProvider, useSubscription } from '@/lib/subscription';
 import { PwaRegister } from '@/components/PwaRegister';
 import { BottomNav } from '@/components/BottomNav';
 import { HomeScreen } from '@/components/HomeScreen';
@@ -35,6 +36,7 @@ import { ProfilesScreen } from '@/components/ProfilesScreen';
 import { CardioLogModal } from '@/components/CardioLogModal';
 import { AddToProfileModal, type ExerciseDraft } from '@/components/AddToProfileModal';
 import { ActiveWorkoutModal, type ActiveWorkoutSession } from '@/components/ActiveWorkoutModal';
+import { ProPaywallModal } from '@/components/ProPaywallModal';
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   userId: '',
@@ -45,13 +47,28 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   uiStyle: 'glass',
 };
 
-function IronLensShell() {
+function IronLensShell({
+  user,
+  onClearUserData,
+}: {
+  user: User | null;
+  onClearUserData: () => void;
+}) {
   const { setUiStyle } = useUiStyle();
+  const {
+    isPro,
+    proPlan,
+    glassTint,
+    canCreateRoutine,
+    paywallOpen,
+    paywallReason,
+    openPaywall,
+    closePaywall,
+  } = useSubscription();
 
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [profilesSubTab, setProfilesSubTab] = useState<'routines' | 'settings'>('routines');
 
-  const [user, setUser] = useState<User | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [exercisesDb, setExercisesDb] = useState<ExerciseDbItem[]>([]);
   const [isLoadingDb, setIsLoadingDb] = useState(true);
@@ -130,35 +147,24 @@ function IronLensShell() {
     [setUiStyle, showToast]
   );
 
-  // Subscribe to Supabase Auth state
+  // Sync cloud dashboard data whenever authenticated user changes
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      const sessionUser = data.session?.user ?? null;
-      setUser(sessionUser);
-      if (sessionUser) {
-        loadUserCloudData(sessionUser);
-      }
-    });
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      const nextUser = session?.user ?? null;
-      setUser(nextUser);
-      if (nextUser) {
-        loadUserCloudData(nextUser);
+    let active = true;
+    const timer = window.setTimeout(() => {
+      if (!active) return;
+      if (user) {
+        loadUserCloudData(user);
       } else {
         setProfiles([]);
         setLogs([]);
         setPreferences(DEFAULT_PREFERENCES);
       }
-    });
-
+    }, 0);
     return () => {
-      subscription.subscription.unsubscribe();
+      active = false;
+      window.clearTimeout(timer);
     };
-  }, [loadUserCloudData]);
+  }, [loadUserCloudData, user]);
 
   const userName =
     (typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
@@ -186,6 +192,7 @@ function IronLensShell() {
     setProfiles([]);
     setLogs([]);
     setPreferences(DEFAULT_PREFERENCES);
+    onClearUserData();
     showToast('Signed out.');
   };
 
@@ -198,6 +205,12 @@ function IronLensShell() {
   }) => {
     if (!user) {
       handleRequireAuth();
+      return;
+    }
+    if (!canCreateRoutine(profiles.length)) {
+      openPaywall(
+        'Free accounts include up to 2 custom workout routines. Upgrade to IronLens Pro for unlimited routines.'
+      );
       return;
     }
     const created = await createWorkoutProfile({ userId: user.id, ...params });
@@ -410,6 +423,31 @@ function IronLensShell() {
     });
   };
 
+  const orbColors =
+    glassTint === 'midnight'
+      ? {
+          a: 'bg-[#1E3A8A]/35',
+          b: 'bg-[#312E81]/35',
+          c: 'bg-[#0F172A]/45',
+        }
+      : glassTint === 'emerald'
+        ? {
+            a: 'bg-[#065F46]/35',
+            b: 'bg-[#0F766E]/30',
+            c: 'bg-[#064E3B]/35',
+          }
+        : glassTint === 'gold'
+          ? {
+              a: 'bg-[#92400E]/30',
+              b: 'bg-[#78350F]/30',
+              c: 'bg-[#451A03]/35',
+            }
+          : {
+              a: 'bg-[#0F2E2E]/35',
+              b: 'bg-[#1E1B4B]/30',
+              c: 'bg-[#1E293B]/35',
+            };
+
   return (
     <div className="relative min-h-dvh pb-32 text-[#F8FAFC]">
       {/* Subtle Ambient Dark Liquid-Glass Light Orbs (hidden in Solid UI) */}
@@ -417,10 +455,10 @@ function IronLensShell() {
         aria-hidden="true"
         className="il-ambient-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <div className="il-orb-a absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#0F2E2E]/35 blur-3xl" />
-        <div className="il-orb-b absolute -right-20 top-28 h-80 w-80 rounded-full bg-[#1E1B4B]/30 blur-3xl" />
-        <div className="il-orb-c absolute -bottom-24 left-8 h-96 w-96 rounded-full bg-[#1E293B]/35 blur-3xl" />
-        <div className="il-orb-a absolute bottom-24 right-4 h-72 w-72 rounded-full bg-[#0F2E2E]/25 blur-3xl" />
+        <div className={`il-orb-a absolute -left-24 -top-24 h-80 w-80 rounded-full ${orbColors.a} blur-3xl`} />
+        <div className={`il-orb-b absolute -right-20 top-28 h-80 w-80 rounded-full ${orbColors.b} blur-3xl`} />
+        <div className={`il-orb-c absolute -bottom-24 left-8 h-96 w-96 rounded-full ${orbColors.c} blur-3xl`} />
+        <div className={`il-orb-a absolute bottom-24 right-4 h-72 w-72 rounded-full ${orbColors.a} blur-3xl`} />
       </div>
 
       <PwaRegister />
@@ -534,6 +572,25 @@ function IronLensShell() {
         onCompleteWorkout={handleSaveWorkoutLog}
       />
 
+      {/* IronLens Pro Paywall Modal */}
+      <ProPaywallModal
+        isOpen={paywallOpen}
+        reason={paywallReason}
+        isPro={isPro}
+        currentPlan={proPlan}
+        onClose={closePaywall}
+        onUpgrade={(plan) => {
+          closePaywall();
+          const label =
+            plan === 'monthly'
+              ? 'Monthly (₹129/mo)'
+              : plan === 'yearly'
+                ? 'Yearly (₹899/yr)'
+                : 'Founding Lifetime (₹1,499)';
+          showToast(`IronLens Pro ${label} — Razorpay Checkout coming soon. Contact to activate.`);
+        }}
+      />
+
       {/* Floating Toast */}
       {toastMessage && (
         <div
@@ -560,9 +617,30 @@ function IronLensShell() {
 }
 
 export default function HomePage() {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <UiStyleProvider>
-      <IronLensShell />
+      <SubscriptionProvider user={user}>
+        <IronLensShell user={user} onClearUserData={() => setUser(null)} />
+      </SubscriptionProvider>
     </UiStyleProvider>
   );
 }

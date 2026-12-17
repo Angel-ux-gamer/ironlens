@@ -34,6 +34,25 @@ html:not([data-ui-style="solid"]) body {
   background-attachment: fixed;
 }
 
+/* Exclusive Pro Glass Tints */
+html[data-ui-style="glass"][data-glass-tint="midnight"] body,
+html:not([data-ui-style="solid"])[data-glass-tint="midnight"] body {
+  background: linear-gradient(160deg, #050814 0%, #0A1328 52%, #101B36 100%);
+  background-attachment: fixed;
+}
+
+html[data-ui-style="glass"][data-glass-tint="emerald"] body,
+html:not([data-ui-style="solid"])[data-glass-tint="emerald"] body {
+  background: linear-gradient(160deg, #040B0A 0%, #081C18 52%, #0D2621 100%);
+  background-attachment: fixed;
+}
+
+html[data-ui-style="glass"][data-glass-tint="gold"] body,
+html:not([data-ui-style="solid"])[data-glass-tint="gold"] body {
+  background: linear-gradient(160deg, #080705 0%, #15120B 52%, #1C160C 100%);
+  background-attachment: fixed;
+}
+
 /* Flat Solid Dark Canvas (Solid UI) */
 html[data-ui-style="solid"] body {
   background: #0B0D12;

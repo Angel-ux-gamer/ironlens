@@ -5,22 +5,27 @@ import Link from 'next/link';
 import {
   ChevronDown,
   ChevronUp,
+  Crown,
   Dumbbell,
   Edit3,
   Flame,
   Layers,
   Loader2,
+  Lock,
   LogOut,
   Play,
   Plus,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Square,
   Trash2,
   UserCheck,
 } from 'lucide-react';
+import { FREE_MAX_ROUTINES, useSubscription } from '@/lib/subscription';
 import type {
   ExerciseDbItem,
+  GlassTint,
   UserPreferences,
   WorkoutLog,
   WorkoutProfile,
@@ -85,6 +90,38 @@ interface ProfilesScreenProps {
 
 const PROFILE_COLORS = ['#2DD4BF', '#F39C6B', '#F8FAFC', '#60A5FA'];
 
+const GLASS_TINT_SWATCHES: {
+  id: GlassTint;
+  label: string;
+  swatchClass: string;
+  proOnly: boolean;
+}[] = [
+  {
+    id: 'default',
+    label: 'Obsidian',
+    swatchClass: 'from-[#0E1117] to-[#1E293B]',
+    proOnly: false,
+  },
+  {
+    id: 'midnight',
+    label: 'Midnight Blue',
+    swatchClass: 'from-[#0A1328] to-[#1D4ED8]/60',
+    proOnly: true,
+  },
+  {
+    id: 'emerald',
+    label: 'Emerald Glass',
+    swatchClass: 'from-[#081C18] to-[#10B981]/60',
+    proOnly: true,
+  },
+  {
+    id: 'gold',
+    label: 'Obsidian Gold',
+    swatchClass: 'from-[#15120B] to-[#F59E0B]/60',
+    proOnly: true,
+  },
+];
+
 export function ProfilesScreen({
   exercisesDb,
   subTab,
@@ -109,6 +146,15 @@ export function ProfilesScreen({
   onGoToExplore,
 }: ProfilesScreenProps) {
   const { uiStyle, setUiStyle } = useUiStyle();
+  const {
+    isPro,
+    proPlan,
+    scansRemaining,
+    canCreateRoutine,
+    glassTint,
+    setGlassTint,
+    openPaywall,
+  } = useSubscription();
 
   const [expandedProfileId, setExpandedProfileId] = useState<string | null>(null);
   const [showProfileForm, setShowProfileForm] = useState(false);
@@ -152,6 +198,12 @@ export function ProfilesScreen({
   const [prefsFeedback, setPrefsFeedback] = useState<string | null>(null);
 
   const openNewProfileModal = () => {
+    if (!canCreateRoutine(profiles.length)) {
+      openPaywall(
+        'Free accounts include up to 2 custom workout routines. Upgrade to IronLens Pro for unlimited routines.'
+      );
+      return;
+    }
     setEditingProfile(null);
     setProfileName('');
     setFocusArea('Strength');
@@ -320,7 +372,41 @@ export function ProfilesScreen({
 
       {subTab === 'settings' ? (
         <div className="space-y-4">
-          {/* Dual UI System (Glass | Solid) */}
+          {/* IronLens Pro Status Banner */}
+          <section className="glass-card relative overflow-hidden p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/30 bg-teal-400/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
+                  <Crown className="h-3 w-3 text-teal-300" />
+                  <span>{isPro ? 'Pro Member · Active' : 'Free Plan'}</span>
+                </span>
+                <h2 className="mt-2 text-base font-extrabold text-[#F8FAFC]">
+                  {isPro
+                    ? `IronLens Pro (${proPlan ? formatLabel(proPlan) : 'Active'})`
+                    : 'IronLens Pro'}
+                </h2>
+                <p className="mt-0.5 text-xs font-medium text-[#94A3B8]">
+                  {isPro
+                    ? 'Unlimited AI scans, unlimited routines, and exclusive glass tints unlocked.'
+                    : `${scansRemaining}/3 weekly scans left · ${profiles.length}/${FREE_MAX_ROUTINES} routines used`}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openPaywall()}
+                className={
+                  isPro
+                    ? 'il-btn-teal shrink-0 px-3.5 py-2 text-xs font-bold'
+                    : 'il-btn-primary shrink-0 px-4 py-2 text-xs'
+                }
+              >
+                {isPro ? 'Manage' : 'Upgrade'}
+              </button>
+            </div>
+          </section>
+
+          {/* Dual UI System (Glass | Solid) + Exclusive Glass Tints */}
           <section className="glass-card p-5">
             <div className="mb-3">
               <h2 className="text-sm font-extrabold text-[#F8FAFC]">Interface Style</h2>
@@ -365,6 +451,53 @@ export function ProfilesScreen({
                   Flat &amp; zero blur
                 </span>
               </button>
+            </div>
+
+            {/* Exclusive Glass Tints */}
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mb-2.5 flex items-center justify-between">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold text-[#F8FAFC]">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-300" />
+                  <span>Glass Tints</span>
+                </p>
+                {!isPro && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    Pro Exclusive
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {GLASS_TINT_SWATCHES.map((swatch) => {
+                  const locked = swatch.proOnly && !isPro;
+                  const active = glassTint === swatch.id;
+                  return (
+                    <button
+                      key={swatch.id}
+                      type="button"
+                      onClick={() => {
+                        if (uiStyle !== 'glass' && !locked) {
+                          handleSwitchUiStyle('glass');
+                        }
+                        setGlassTint(swatch.id);
+                      }}
+                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left transition ${
+                        active
+                          ? 'border-white/40 bg-white/15 text-white'
+                          : 'border-white/10 bg-white/[0.04] text-[#94A3B8] hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`h-5 w-5 shrink-0 rounded-full border border-white/30 bg-gradient-to-br ${swatch.swatchClass}`}
+                        />
+                        <span className="text-xs font-bold">{swatch.label}</span>
+                      </span>
+                      {locked && <Lock className="h-3.5 w-3.5 shrink-0 text-teal-300" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
@@ -523,7 +656,10 @@ export function ProfilesScreen({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-extrabold text-[#F8FAFC]">
-                Your Workout Profiles ({profiles.length})
+                Your Workout Profiles{' '}
+                <span className="text-xs font-bold text-[#94A3B8]">
+                  ({isPro ? profiles.length : `${profiles.length}/${FREE_MAX_ROUTINES} Free`})
+                </span>
               </h2>
               <p className="text-xs font-medium text-[#94A3B8]">
                 Custom routines saved directly to your Supabase account.
@@ -534,7 +670,11 @@ export function ProfilesScreen({
               onClick={openNewProfileModal}
               className="il-btn-primary inline-flex min-h-[42px] items-center gap-1.5 px-4 text-xs"
             >
-              <Plus className="h-4 w-4" strokeWidth={2.5} />
+              {!canCreateRoutine(profiles.length) ? (
+                <Lock className="h-3.5 w-3.5" />
+              ) : (
+                <Plus className="h-4 w-4" strokeWidth={2.5} />
+              )}
               <span>New Routine</span>
             </button>
           </div>
