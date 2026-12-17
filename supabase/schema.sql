@@ -68,11 +68,14 @@ create policy "Users can manage own workout_profiles"
 create index if not exists idx_workout_profiles_user
   on public.workout_profiles(user_id, created_at asc);
 
--- 3. Exercises inside Custom Workout Profiles
+-- 4. Exercises inside Custom Workout Profiles
+-- If upgrading an existing table, run:
+-- alter table public.workout_profile_exercises add column if not exists exercise_id text;
 create table if not exists public.workout_profile_exercises (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   profile_id uuid not null references public.workout_profiles(id) on delete cascade,
+  exercise_id text,
   exercise_name text not null,
   category text not null default 'Strength',
   equipment text not null default 'Bodyweight',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronDown,
@@ -31,9 +31,15 @@ import type {
   WorkoutProfile,
   WorkoutProfileExercise,
 } from '@/lib/types';
-import { formatLabel } from '@/lib/exercise-db';
+import {
+  buildExerciseImageUrl,
+  formatLabel,
+  getCachedExerciseById,
+} from '@/lib/exercise-db';
 import { useUiStyle } from '@/lib/ui-style';
 import { SupabaseAuthCard } from './SupabaseAuthCard';
+import { ExerciseDetailModal } from './ExerciseDetailModal';
+import { AlternativesSheet } from './AlternativesSheet';
 
 interface ProfilesScreenProps {
   exercisesDb: ExerciseDbItem[];
@@ -64,6 +70,7 @@ interface ProfilesScreenProps {
   onDeleteProfile: (profileId: string) => Promise<void>;
   onAddExercise: (params: {
     profileId: string;
+    exerciseId?: string | null;
     exerciseName: string;
     category: string;
     equipment: string;
@@ -74,6 +81,7 @@ interface ProfilesScreenProps {
   }) => Promise<void>;
   onUpdateExercise: (params: {
     exerciseId: string;
+    linkedExerciseId?: string | null;
     exerciseName: string;
     sets: number;
     reps: string;
@@ -245,6 +253,7 @@ export function ProfilesScreen({
 
   const [exerciseTargetProfileId, setExerciseTargetProfileId] = useState<string | null>(null);
   const [editingExercise, setEditingExercise] = useState<WorkoutProfileExercise | null>(null);
+  const [linkedExerciseId, setLinkedExerciseId] = useState<string | null>(null);
   const [exName, setExName] = useState('');
   const [exCategory, setExCategory] = useState('Strength');
   const [exEquipment, setExEquipment] = useState('Dumbbells');
@@ -254,8 +263,55 @@ export function ProfilesScreen({
   const [exSource, setExSource] = useState<'library' | 'custom'>('custom');
   const [showLibraryPicker, setShowLibraryPicker] = useState(false);
   const [librarySearch, setLibrarySearch] = useState('');
+  const [showNameSuggestions, setShowNameSuggestions] = useState(false);
+  const autocompleteRef = useRef<HTMLDivElement>(null);
   const [isSavingExercise, setIsSavingExercise] = useState(false);
   const [exerciseFormError, setExerciseFormError] = useState<string | null>(null);
+
+  // Routine exercise animation preview & swap state
+  const [previewExercise, setPreviewExercise] = useState<ExerciseDbItem | null>(null);
+  const [swapRoutineTarget, setSwapRoutineTarget] = useState<{
+    routineExercise: WorkoutProfileExercise;
+    dbExercise: ExerciseDbItem;
+  } | null>(null);
+
+  const autocompleteMatches = useMemo(() => {
+    const q = exName.trim().toLowerCase();
+    if (!q) return [];
+    return exercisesDb
+      .filter((item) => {
+        return (
+          item.name.toLowerCase().includes(q) ||
+          item.equipment.toLowerCase().includes(q) ||
+          item.primaryMuscles.some((m) => m.includes(q)) ||
+          item.secondaryMuscles.some((m) => m.includes(q))
+        );
+      })
+      .slice(0, 8);
+  }, [exName, exercisesDb]);
+
+  useEffect(() => {
+    if (!showNameSuggestions) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        autocompleteRef.current &&
+        !autocompleteRef.current.contains(event.target as Node)
+      ) {
+        setShowNameSuggestions(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowNameSuggestions(false);
+      }
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showNameSuggestions]);
 
   const filteredLibraryItems = exercisesDb
     .filter((item) => {
@@ -333,6 +389,7 @@ export function ProfilesScreen({
     setExerciseFormError(null);
     setExerciseTargetProfileId(profileId);
     setEditingExercise(null);
+    setLinkedExerciseId(null);
     setExName('');
     setExCategory('Strength');
     setExEquipment('Dumbbells');
@@ -341,12 +398,14 @@ export function ProfilesScreen({
     setExNotes('');
     setExSource('custom');
     setShowLibraryPicker(false);
+    setShowNameSuggestions(false);
   };
 
   const openEditExerciseModal = (exercise: WorkoutProfileExercise) => {
     setExerciseFormError(null);
     setExerciseTargetProfileId(exercise.profileId);
     setEditingExercise(exercise);
+    setLinkedExerciseId(exercise.exerciseId ?? null);
     setExName(exercise.exerciseName);
     setExCategory(exercise.category);
     setExEquipment(exercise.equipment);
@@ -354,6 +413,77 @@ export function ProfilesScreen({
     setExReps(exercise.reps);
     setExNotes(exercise.restNotes ?? '');
     setShowLibraryPicker(false);
+    setShowNameSuggestions(false);
+  };
+
+  const formatEquipmentOption = (raw: string) => {
+    if (raw.toLowerCase() === 'dumbbell') return 'Dumbbells';
+    return formatLabel(raw);
+  };
+
+  const applySelectedDbExercise = (item: ExerciseDbItem) => {
+    setLinkedExerciseId(item.id);
+    setExName(item.name);
+    setExEquipment(formatEquipmentOption(item.equipment));
+    setExCategory(formatLabel(item.category));
+    if (!editingExercise) {
+      setExSets(item.category === 'cardio' ? 1 : 3);
+      setExReps(
+        item.category === 'cardio'
+          ? '15 min'
+          : item.category === 'stretching'
+            ? '45s'
+            : '10-12'
+      );
+      if (!exNotes.trim()) {
+        setExNotes(
+          item.category === 'stretching'
+            ? 'Breathe slowly · hold stretch without bouncing'
+            : '60s rest · controlled tempo'
+        );
+      }
+      setExSource('library');
+    }
+    setShowNameSuggestions(false);
+  };
+
+  const handleQuickAddSuggestedExercise = async (item: ExerciseDbItem) => {
+    if (!exerciseTargetProfileId) return;
+    setExerciseFormError(null);
+    setIsSavingExercise(true);
+    try {
+      const defaultSets = item.category === 'cardio' ? 1 : exSets || 3;
+      const defaultReps =
+        item.category === 'cardio'
+          ? '15 min'
+          : item.category === 'stretching'
+            ? '45s'
+            : exReps.trim() || '10-12';
+      const defaultNotes =
+        exNotes.trim() ||
+        (item.category === 'stretching'
+          ? 'Breathe slowly · hold stretch without bouncing'
+          : '60s rest · controlled tempo');
+
+      await onAddExercise({
+        profileId: exerciseTargetProfileId,
+        exerciseId: item.id,
+        exerciseName: item.name,
+        category: formatLabel(item.category),
+        equipment: formatEquipmentOption(item.equipment),
+        sets: defaultSets,
+        reps: defaultReps,
+        restNotes: defaultNotes,
+        source: 'library',
+      });
+      setShowNameSuggestions(false);
+      setExerciseTargetProfileId(null);
+      setEditingExercise(null);
+    } catch (err) {
+      setExerciseFormError(err instanceof Error ? err.message : 'Unable to add exercise.');
+    } finally {
+      setIsSavingExercise(false);
+    }
   };
 
   const handleSaveExercise = async (e: React.FormEvent) => {
@@ -365,6 +495,7 @@ export function ProfilesScreen({
       if (editingExercise) {
         await onUpdateExercise({
           exerciseId: editingExercise.id,
+          linkedExerciseId,
           exerciseName: exName,
           sets: exSets,
           reps: exReps,
@@ -374,15 +505,17 @@ export function ProfilesScreen({
       } else {
         await onAddExercise({
           profileId: exerciseTargetProfileId,
+          exerciseId: linkedExerciseId,
           exerciseName: exName,
           category: exCategory,
           equipment: exEquipment,
           sets: exSets,
           reps: exReps,
           restNotes: exNotes,
-          source: exSource,
+          source: linkedExerciseId ? 'library' : exSource,
         });
       }
+      setShowNameSuggestions(false);
       setExerciseTargetProfileId(null);
       setEditingExercise(null);
     } catch (err) {
@@ -845,50 +978,89 @@ export function ProfilesScreen({
                           </p>
                         ) : (
                           <div className="space-y-2">
-                            {profile.exercises.map((exercise) => (
-                              <div
-                                key={exercise.id}
-                                className="il-card-subtle flex items-center justify-between gap-2 p-3"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <p className="truncate text-sm font-extrabold text-[#F8FAFC]">
-                                      {exercise.exerciseName}
-                                    </p>
-                                    <span className="rounded-full border border-teal-300/25 bg-teal-400/15 px-2 py-0.5 text-[10px] font-bold text-teal-200">
-                                      {exercise.source}
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 text-xs font-bold text-teal-300">
-                                    {exercise.sets} sets × {exercise.reps} ·{' '}
-                                    <span className="text-[#94A3B8]">{exercise.equipment}</span>
-                                  </p>
-                                  {exercise.restNotes && (
-                                    <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
-                                      {exercise.restNotes}
-                                    </p>
+                            {profile.exercises.map((exercise) => {
+                              const linkedDb = getCachedExerciseById(
+                                exercisesDb,
+                                exercise.exerciseId || exercise.exerciseName
+                              );
+                              const thumb = linkedDb?.images[0]
+                                ? buildExerciseImageUrl(linkedDb.images[0])
+                                : null;
+
+                              return (
+                                <div
+                                  key={exercise.id}
+                                  className="il-card-subtle flex items-center justify-between gap-2.5 p-3"
+                                >
+                                  {linkedDb && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPreviewExercise(linkedDb)}
+                                      aria-label={`Animate ${exercise.exerciseName}`}
+                                      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white"
+                                    >
+                                      {thumb ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                          src={thumb}
+                                          alt={exercise.exerciseName}
+                                          loading="lazy"
+                                          className="h-full w-full object-contain p-0.5"
+                                        />
+                                      ) : (
+                                        <Play className="h-4 w-4 text-[#2F9D8E]" />
+                                      )}
+                                    </button>
                                   )}
+
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          if (linkedDb) setPreviewExercise(linkedDb);
+                                        }}
+                                        className={`truncate text-left text-sm font-extrabold text-[#F8FAFC] ${
+                                          linkedDb ? 'hover:text-teal-200' : 'cursor-default'
+                                        }`}
+                                      >
+                                        {exercise.exerciseName}
+                                      </button>
+                                      <span className="shrink-0 rounded-full border border-teal-300/25 bg-teal-400/15 px-2 py-0.5 text-[10px] font-bold text-teal-200">
+                                        {exercise.source}
+                                      </span>
+                                    </div>
+                                    <p className="mt-0.5 text-xs font-bold text-teal-300">
+                                      {exercise.sets} sets × {exercise.reps} ·{' '}
+                                      <span className="text-[#94A3B8]">{exercise.equipment}</span>
+                                    </p>
+                                    {exercise.restNotes && (
+                                      <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
+                                        {exercise.restNotes}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => openEditExerciseModal(exercise)}
+                                      aria-label={`Edit ${exercise.exerciseName}`}
+                                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#94A3B8] hover:bg-white/10 hover:text-white"
+                                    >
+                                      <Edit3 className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => onDeleteExercise(exercise.id)}
+                                      aria-label={`Remove ${exercise.exerciseName}`}
+                                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#94A3B8] hover:bg-red-500/15 hover:text-red-300"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </div>
                                 </div>
-                                <div className="flex shrink-0 items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => openEditExerciseModal(exercise)}
-                                    aria-label={`Edit ${exercise.exerciseName}`}
-                                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#94A3B8] hover:bg-white/10 hover:text-white"
-                                  >
-                                    <Edit3 className="h-4 w-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => onDeleteExercise(exercise.id)}
-                                    aria-label={`Remove ${exercise.exerciseName}`}
-                                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#94A3B8] hover:bg-red-500/15 hover:text-red-300"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -1070,13 +1242,7 @@ export function ProfilesScreen({
                       key={item.id}
                       type="button"
                       onClick={() => {
-                        setExName(item.name);
-                        setExCategory(formatLabel(item.primaryMuscles[0] || item.category));
-                        setExEquipment(formatLabel(item.equipment));
-                        setExSets(item.category === 'cardio' ? 1 : 3);
-                        setExReps(item.category === 'cardio' ? '15 min' : '10-12');
-                        setExNotes('60s rest · controlled tempo');
-                        setExSource('library');
+                        applySelectedDbExercise(item);
                         setShowLibraryPicker(false);
                       }}
                       className="il-card-subtle flex w-full items-center justify-between p-3 text-left hover:bg-white/10"
@@ -1097,18 +1263,104 @@ export function ProfilesScreen({
               </div>
             ) : (
               <form onSubmit={handleSaveExercise} className="mt-4 space-y-3.5">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-[#94A3B8]">
+                <div ref={autocompleteRef} className="relative">
+                  <label
+                    htmlFor="routine-exercise-name"
+                    className="mb-1 block text-xs font-bold text-[#94A3B8]"
+                  >
                     Exercise Name
                   </label>
                   <input
+                    id="routine-exercise-name"
                     type="text"
                     required
+                    autoComplete="off"
                     value={exName}
-                    onChange={(e) => setExName(e.target.value)}
-                    placeholder="e.g., Incline Dumbbell Press"
+                    onFocus={() => {
+                      if (exName.trim() && autocompleteMatches.length > 0) {
+                        setShowNameSuggestions(true);
+                      }
+                    }}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setExName(next);
+                      setLinkedExerciseId(null);
+                      if (!next.trim()) {
+                        setShowNameSuggestions(false);
+                      } else {
+                        setShowNameSuggestions(true);
+                      }
+                    }}
+                    placeholder="Type exercise, muscle (e.g. BACK), or equipment..."
                     className="il-input min-h-[46px] w-full px-3.5 text-sm font-semibold"
                   />
+
+                  {/* Live Searchable Autocomplete Dropdown */}
+                  {showNameSuggestions && exName.trim().length > 0 && autocompleteMatches.length > 0 && (
+                    <div
+                      role="listbox"
+                      aria-label="Matching exercises from library"
+                      className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-white/15 bg-[#0A0C0F]/95 p-1.5 shadow-2xl backdrop-blur-2xl"
+                    >
+                      {autocompleteMatches.map((item) => {
+                        const thumb = item.images[0]
+                          ? buildExerciseImageUrl(item.images[0])
+                          : null;
+                        const primaryMuscle = formatLabel(item.primaryMuscles[0] || '');
+
+                        return (
+                          <div
+                            key={item.id}
+                            role="option"
+                            aria-selected={linkedExerciseId === item.id}
+                            className="flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-white/10"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => applySelectedDbExercise(item)}
+                              className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                            >
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white">
+                                {thumb ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={thumb}
+                                    alt={item.name}
+                                    loading="lazy"
+                                    className="h-full w-full object-contain p-0.5"
+                                  />
+                                ) : (
+                                  <Dumbbell className="h-4 w-4 text-[#2F9D8E]" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-extrabold text-[#F8FAFC]">
+                                  {item.name}
+                                </p>
+                                <p className="truncate text-[11px] font-medium text-[#94A3B8]">
+                                  {formatEquipmentOption(item.equipment)}
+                                  {primaryMuscle ? ` · ${primaryMuscle}` : ''} ·{' '}
+                                  {formatLabel(item.category)}
+                                </p>
+                              </div>
+                            </button>
+
+                            {!editingExercise && (
+                              <button
+                                type="button"
+                                disabled={isSavingExercise}
+                                onClick={() => handleQuickAddSuggestedExercise(item)}
+                                className="il-btn-teal inline-flex min-h-[32px] shrink-0 items-center gap-1 px-2.5 text-[11px] font-bold"
+                              >
+                                <Plus className="h-3 w-3" strokeWidth={2.6} />
+                                <span>Add</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -1207,6 +1459,72 @@ export function ProfilesScreen({
           </div>
         </div>
       )}
+
+      {/* Exercise Detail Animation Modal from Routine View */}
+      <ExerciseDetailModal
+        exercise={previewExercise}
+        onClose={() => setPreviewExercise(null)}
+        onOpenAlternatives={(ex) => {
+          const currentRoutine = profiles
+            .flatMap((p) => p.exercises)
+            .find(
+              (re) =>
+                re.exerciseId === ex.id ||
+                re.exerciseName.toLowerCase() === ex.name.toLowerCase()
+            );
+          setPreviewExercise(null);
+          if (currentRoutine) {
+            setSwapRoutineTarget({ routineExercise: currentRoutine, dbExercise: ex });
+          }
+        }}
+        onAddToProfile={(ex) => {
+          setPreviewExercise(null);
+          if (profiles[0]) {
+            openAddExerciseModal(profiles[0].id);
+            applySelectedDbExercise(ex);
+          }
+        }}
+      />
+
+      <AlternativesSheet
+        key={swapRoutineTarget?.dbExercise.id ?? 'routine-swap-none'}
+        sourceExercise={swapRoutineTarget?.dbExercise ?? null}
+        allExercises={exercisesDb}
+        allowSwapInWorkout={Boolean(swapRoutineTarget)}
+        onClose={() => setSwapRoutineTarget(null)}
+        onSwapInWorkout={(alt) => {
+          if (!swapRoutineTarget) return;
+          const target = swapRoutineTarget.routineExercise;
+          onUpdateExercise({
+            exerciseId: target.id,
+            linkedExerciseId: alt.id,
+            exerciseName: alt.name,
+            sets: target.sets,
+            reps: target.reps,
+            restNotes: target.restNotes ?? undefined,
+            equipment: formatEquipmentOption(alt.equipment),
+          }).catch(() => {});
+        }}
+        onAddToProfile={(alt) => {
+          if (!swapRoutineTarget) return;
+          onAddExercise({
+            profileId: swapRoutineTarget.routineExercise.profileId,
+            exerciseId: alt.id,
+            exerciseName: alt.name,
+            category: formatLabel(alt.category),
+            equipment: formatEquipmentOption(alt.equipment),
+            sets: 3,
+            reps: '10-12',
+            restNotes: '60s rest · controlled tempo',
+            source: 'library',
+          }).catch(() => {});
+          setSwapRoutineTarget(null);
+        }}
+        onSelectExercise={(alt) => {
+          setSwapRoutineTarget(null);
+          setPreviewExercise(alt);
+        }}
+      />
     </div>
   );
 }

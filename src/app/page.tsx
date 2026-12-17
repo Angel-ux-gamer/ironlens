@@ -254,6 +254,7 @@ function IronLensShell({
 
   const handleAddExercise = async (params: {
     profileId: string;
+    exerciseId?: string | null;
     exerciseName: string;
     category: string;
     equipment: string;
@@ -299,6 +300,7 @@ function IronLensShell({
     const createdEx = await addExerciseToProfile({
       userId: user.id,
       profileId: newProfile.id,
+      exerciseId: params.draft.exerciseId ?? null,
       exerciseName: params.draft.exerciseName,
       category: params.draft.category,
       equipment: params.draft.equipment,
@@ -314,6 +316,7 @@ function IronLensShell({
 
   const handleUpdateExercise = async (params: {
     exerciseId: string;
+    linkedExerciseId?: string | null;
     exerciseName: string;
     sets: number;
     reps: string;
@@ -329,6 +332,10 @@ function IronLensShell({
           ex.id === params.exerciseId
             ? {
                 ...ex,
+                exerciseId:
+                  params.linkedExerciseId !== undefined
+                    ? params.linkedExerciseId
+                    : ex.exerciseId,
                 exerciseName: params.exerciseName.trim(),
                 sets: params.sets,
                 reps: params.reps.trim(),
@@ -551,6 +558,7 @@ function IronLensShell({
         onAddToExistingProfile={({ profileId, draft }) =>
           handleAddExercise({
             profileId,
+            exerciseId: draft.exerciseId ?? null,
             exerciseName: draft.exerciseName,
             category: draft.category,
             equipment: draft.equipment,

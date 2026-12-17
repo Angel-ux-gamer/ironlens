@@ -185,6 +185,7 @@ export function ExploreScreen({
 
   const handleAddCatalogExercise = (ex: CatalogExercise) => {
     onAddExerciseToProfile({
+      exerciseId: ex.exerciseId,
       exerciseName: ex.name,
       category: formatLabel(ex.muscleGroup),
       equipment: formatLabel(ex.equipment),
@@ -197,6 +198,7 @@ export function ExploreScreen({
 
   const handleAddDbExercise = (ex: ExerciseDbItem) => {
     onAddExerciseToProfile({
+      exerciseId: ex.id,
       exerciseName: ex.name,
       category: formatLabel(ex.primaryMuscles[0] || ex.category),
       equipment: formatLabel(ex.equipment),

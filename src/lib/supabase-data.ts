@@ -23,17 +23,11 @@ export async function fetchUserDashboardData(userId: string): Promise<{
 }> {
   const supabase = requireSupabase();
 
-  const [profilesRes, exercisesRes, logsRes, prefsRes] = await Promise.all([
+  const [profilesRes, logsRes, prefsRes] = await Promise.all([
     supabase
       .from('workout_profiles')
       .select('id, user_id, name, focus_area, description, color, estimated_minutes, created_at, updated_at')
       .eq('user_id', userId)
-      .order('created_at', { ascending: true }),
-    supabase
-      .from('workout_profile_exercises')
-      .select('id, user_id, profile_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
-      .eq('user_id', userId)
-      .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true }),
     supabase
       .from('workout_logs')
@@ -48,16 +42,52 @@ export async function fetchUserDashboardData(userId: string): Promise<{
       .maybeSingle(),
   ]);
 
+  const exercisesRes = await supabase
+    .from('workout_profile_exercises')
+    .select('id, user_id, profile_id, exercise_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
+    .eq('user_id', userId)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+
+  let exerciseRows: Array<{
+    id: string;
+    user_id: string;
+    profile_id: string;
+    exercise_id?: string | null;
+    exercise_name: string;
+    category: string;
+    equipment: string;
+    sets: number;
+    reps: string;
+    rest_notes: string | null;
+    source: 'library' | 'scanner' | 'custom';
+    sort_order: number;
+    created_at: string;
+  }> = exercisesRes.data ?? [];
+  let exerciseError = exercisesRes.error;
+
+  if (exerciseError && exerciseError.message.includes('exercise_id')) {
+    const legacyRes = await supabase
+      .from('workout_profile_exercises')
+      .select('id, user_id, profile_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
+      .eq('user_id', userId)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+    exerciseRows = legacyRes.data ?? [];
+    exerciseError = legacyRes.error;
+  }
+
   if (profilesRes.error) throw new Error(profilesRes.error.message);
-  if (exercisesRes.error) throw new Error(exercisesRes.error.message);
+  if (exerciseError) throw new Error(exerciseError.message);
   if (logsRes.error) throw new Error(logsRes.error.message);
 
   const exercisesByProfile = new Map<string, WorkoutProfileExercise[]>();
-  for (const row of exercisesRes.data ?? []) {
+  for (const row of exerciseRows) {
     const mapped: WorkoutProfileExercise = {
       id: row.id,
       userId: row.user_id,
       profileId: row.profile_id,
+      exerciseId: row.exercise_id ?? null,
       exerciseName: row.exercise_name,
       category: row.category,
       equipment: row.equipment,
@@ -209,6 +239,7 @@ export async function deleteWorkoutProfile(profileId: string, userId: string): P
 export async function addExerciseToProfile(params: {
   userId: string;
   profileId: string;
+  exerciseId?: string | null;
   exerciseName: string;
   category: string;
   equipment: string;
@@ -219,29 +250,59 @@ export async function addExerciseToProfile(params: {
   sortOrder?: number;
 }): Promise<WorkoutProfileExercise> {
   const supabase = requireSupabase();
-  const { data, error } = await supabase
+  const basePayload = {
+    user_id: params.userId,
+    profile_id: params.profileId,
+    exercise_name: params.exerciseName.trim(),
+    category: params.category.trim() || 'Strength',
+    equipment: params.equipment.trim() || 'Bodyweight',
+    sets: Math.max(1, params.sets || 3),
+    reps: params.reps.trim() || '10-12',
+    rest_notes: params.restNotes?.trim() || null,
+    source: params.source,
+    sort_order: params.sortOrder ?? 0,
+  };
+
+  const primaryRes = await supabase
     .from('workout_profile_exercises')
-    .insert({
-      user_id: params.userId,
-      profile_id: params.profileId,
-      exercise_name: params.exerciseName.trim(),
-      category: params.category.trim() || 'Strength',
-      equipment: params.equipment.trim() || 'Bodyweight',
-      sets: Math.max(1, params.sets || 3),
-      reps: params.reps.trim() || '10-12',
-      rest_notes: params.restNotes?.trim() || null,
-      source: params.source,
-      sort_order: params.sortOrder ?? 0,
-    })
-    .select('id, user_id, profile_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
+    .insert({ ...basePayload, exercise_id: params.exerciseId ?? null })
+    .select('id, user_id, profile_id, exercise_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
     .single();
 
-  if (error) throw new Error(error.message);
+  let data: {
+    id: string;
+    user_id: string;
+    profile_id: string;
+    exercise_id?: string | null;
+    exercise_name: string;
+    category: string;
+    equipment: string;
+    sets: number;
+    reps: string;
+    rest_notes: string | null;
+    source: 'library' | 'scanner' | 'custom';
+    sort_order: number;
+    created_at: string;
+  } | null = primaryRes.data;
+  let insertError = primaryRes.error;
+
+  if (insertError && insertError.message.includes('exercise_id')) {
+    const legacy = await supabase
+      .from('workout_profile_exercises')
+      .insert(basePayload)
+      .select('id, user_id, profile_id, exercise_name, category, equipment, sets, reps, rest_notes, source, sort_order, created_at')
+      .single();
+    data = legacy.data;
+    insertError = legacy.error;
+  }
+
+  if (insertError || !data) throw new Error(insertError?.message || 'Unable to add exercise.');
 
   return {
     id: data.id,
     userId: data.user_id,
     profileId: data.profile_id,
+    exerciseId: data.exercise_id ?? null,
     exerciseName: data.exercise_name,
     category: data.category,
     equipment: data.equipment,
@@ -257,6 +318,7 @@ export async function addExerciseToProfile(params: {
 export async function updateProfileExercise(params: {
   exerciseId: string;
   userId: string;
+  linkedExerciseId?: string | null;
   exerciseName: string;
   sets: number;
   reps: string;
@@ -264,17 +326,32 @@ export async function updateProfileExercise(params: {
   equipment: string;
 }): Promise<void> {
   const supabase = requireSupabase();
-  const { error } = await supabase
+  const basePatch = {
+    exercise_name: params.exerciseName.trim(),
+    sets: Math.max(1, params.sets || 3),
+    reps: params.reps.trim() || '10-12',
+    rest_notes: params.restNotes?.trim() || null,
+    equipment: params.equipment.trim() || 'Bodyweight',
+  };
+
+  let { error } = await supabase
     .from('workout_profile_exercises')
-    .update({
-      exercise_name: params.exerciseName.trim(),
-      sets: Math.max(1, params.sets || 3),
-      reps: params.reps.trim() || '10-12',
-      rest_notes: params.restNotes?.trim() || null,
-      equipment: params.equipment.trim() || 'Bodyweight',
-    })
+    .update(
+      params.linkedExerciseId !== undefined
+        ? { ...basePatch, exercise_id: params.linkedExerciseId }
+        : basePatch
+    )
     .eq('id', params.exerciseId)
     .eq('user_id', params.userId);
+
+  if (error && error.message.includes('exercise_id')) {
+    const legacy = await supabase
+      .from('workout_profile_exercises')
+      .update(basePatch)
+      .eq('id', params.exerciseId)
+      .eq('user_id', params.userId);
+    error = legacy.error;
+  }
 
   if (error) throw new Error(error.message);
 }

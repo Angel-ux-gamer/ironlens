@@ -6,6 +6,7 @@ import { useSubscription } from '@/lib/subscription';
 import type { WorkoutProfile } from '@/lib/types';
 
 export interface ExerciseDraft {
+  exerciseId?: string | null;
   exerciseName: string;
   category: string;
   equipment: string;

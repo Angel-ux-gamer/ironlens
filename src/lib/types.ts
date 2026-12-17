@@ -77,6 +77,7 @@ export interface WorkoutProfileExercise {
   id: string;
   userId: string;
   profileId: string;
+  exerciseId?: string | null;
   exerciseName: string;
   category: string;
   equipment: string;
